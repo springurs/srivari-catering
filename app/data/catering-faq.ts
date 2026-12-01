@@ -81,8 +81,13 @@ export const faqCategories: FaqCategory[] = [
     ],
   },
   {
-    id: "live-dosa-catering", title: "Live dosa catering",
+    id: "live-dosa-catering", title: "Live dosa & naan catering",
     items: [
+      {
+        id: "live-naan", question: "What is included in Live Naan Catering?",
+        answer: "Live Naan Catering starts at 30 guests and offers Plain Naan, Bullet Naan, Butter Naan, Garlic Naan, and Gulkhand Paan Naan. Choose one vegetarian appetiser, one variety rice or biryani, one dessert, and one complimentary beverage from coffee, tea, chaas, rose milk, or lassi. Pricing, availability, and setup are confirmed on enquiry.",
+        links: [{ label: "Explore live catering packages", href: "/#occasions" }],
+      },
       {
         id: "live-dosa", question: "What is included in standard Live Dosa Catering?",
         answer: "Standard Live Dosa Catering starts at 30 guests and includes unlimited freshly prepared dosas with additions such as ghee, podi, masala, paneer, and vegetables. Choose one vegetarian appetiser, one variety rice or biryani, one dessert, and one complimentary beverage from coffee, tea, chaas, rose milk, or lassi. Share your event date, time, and specific requirements for confirmation.",
@@ -120,7 +125,7 @@ export const faqCategories: FaqCategory[] = [
     items: [
       {
         id: "staff-and-cutlery", question: "Can I request service staff, plates, and cutlery?",
-        answer: "The planner offers service staff and cutlery requests for applicable packages. These are priced on enquiry, so confirm the number of staff, guest count, and serving arrangements with our team. Live dosa packages use their own service arrangements and do not show the same staff and cutlery fields.",
+        answer: "The planner offers service staff and cutlery requests for applicable packages. These are priced on enquiry, so confirm the number of staff, guest count, and serving arrangements with our team. Live dosa and live naan packages use their own service arrangements and do not show the same staff and cutlery fields.",
         links: [{ label: "Discuss your event service", href: "/contact" }],
       },
       {

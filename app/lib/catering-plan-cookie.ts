@@ -19,7 +19,7 @@ function selectionSchema(menu: CateringMenu) {
 
 export function normalizeGuestCount(value: unknown, menu: CateringMenu): string {
   if (typeof value !== "string" || !/^\d{1,6}$/.test(value) || Number(value) > 100000 || Number(value) < 1) {
-    return menu.isLiveDosa ? String(menu.minimumGuests ?? 30) : "";
+    return menu.isLiveDosa || menu.isLiveNaan ? String(menu.minimumGuests ?? 30) : "";
   }
   return String(Math.max(Number(value), menu.minimumGuests ?? 1));
 }

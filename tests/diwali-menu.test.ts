@@ -5,17 +5,15 @@ import { menus, validMenuChoices, sanitizeMenuChoices, packagePricing, buildPack
 import { keywordPackages } from "../app/data/menu-search";
 import { encodeCateringPlan, decodeCateringPlan, normalizeGuestCount } from "../app/lib/catering-plan-cookie";
 
-test("Diwali replaces the seasonal packages with the poster's prices, minimums and service duration", () => {
+test("Feast packages have updated prices and minimums without Live Dosa Celebration", () => {
   assert.deepEqual(diwaliMenus.map((menu) => [menu.name, menu.pricePerPerson, menu.minimumGuests]), [
-    ["Classic Feast", 17.99, 25], ["Signature Celebration", 19.99, 25], ["Live Dosa Celebration", 21.99, 35],
+    ["Classic Feast", 19.99, 25], ["Signature Celebration", 21.99, 25],
   ]);
-  assert.equal(diwaliMenus[2].serviceDuration, "2-hour service");
-  assert.equal(diwaliMenus[2].isLiveDosa, true);
-  assert.equal(normalizeGuestCount("", diwaliMenus[2]), "35");
-  assert.equal(normalizeGuestCount("30", diwaliMenus[2]), "35");
+  assert.equal(menus.some((menu) => menu.name === "Live Dosa Celebration"), false);
+  assert.equal(normalizeGuestCount("", diwaliMenus[0]), "");
   assert.equal(menus.some((menu) => /golu/i.test(menu.name)), false);
   assert.equal(menus.find((menu) => menu.name === "Live Dosa Catering")?.minimumGuests, 30);
-  assert.equal(packagePricing(diwaliMenus[0]), "$17.99 per person");
+  assert.equal(packagePricing(diwaliMenus[0]), "$19.99 per person");
   assert(menus.filter((menu) => !menu.theme).every((menu) => packagePricing(menu) === "Price on enquiry"));
 });
 
@@ -29,9 +27,9 @@ test("Signature starters require two distinct dishes with at most one paneer sta
   assert.deepEqual(sanitizeMenuChoices(group, ["Paneer Ghee Roast", "Peshwari Paneer Tikka", "Gongura Soya Chukka"]), ["Paneer Ghee Roast", "Gongura Soya Chukka"]);
 });
 
-test("Diwali search finds all three packages and no removed seasonal package", () => {
-  assert.deepEqual(keywordPackages("Diwali"), diwaliMenus.map((menu) => menu.name));
-  assert.deepEqual(keywordPackages("Deepavali"), diwaliMenus.map((menu) => menu.name));
+test("Feast search finds both packages and no removed seasonal package", () => {
+  assert.deepEqual(keywordPackages("feast package"), diwaliMenus.map((menu) => menu.name));
+  assert(!keywordPackages("live dosa").includes("Live Dosa Celebration"));
   assert.deepEqual(keywordPackages("Golu"), []);
   assert(keywordPackages("Peshwari Paneer Tikka").includes("Signature Celebration"));
 });

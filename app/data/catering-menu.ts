@@ -21,6 +21,7 @@ export type CateringMenu = {
   theme?: "diwali";
   pricePerPerson?: number;
   isLiveDosa?: boolean;
+  isLiveNaan?: boolean;
   serviceDuration?: string;
   notes?: string[];
   isCombo?: boolean;
@@ -77,6 +78,55 @@ export const executiveMeal: CateringMenu = {
     { name: "Biryani", count: 1, replaces: "Jackfruit Biryani or Paneer Biryani", options: ["Jackfruit Biryani", "Paneer Biryani"] },
     { name: "Pickle or pachadi", count: 1, replaces: "Pickle or Roti Pachadi", options: ["Pickle", "Roti Pachadi"] },
     { name: "Dessert", count: 1, replaces: "1 dessert", options: vegetarianDessertChoices },
+  ],
+};
+
+const liveDosaMenu: CateringMenu = {
+  name: "Live Dosa Catering",
+  isLiveDosa: true,
+  image: "/images/occasion-live-catering.webp",
+  minimumGuests: 30,
+  intro: "Unlimited dosas, freshly prepared at your event, with a range of additions. Your package includes one appetiser, one variety rice or biryani, one dessert, and one complimentary beverage of your choice. Starts from 30 people; pricing upon enquiry.",
+  courses: [
+    { name: "Live dosa station", dishes: ["Unlimited freshly prepared dosas"] },
+    { name: "Available dosas for your dosa party", dishes: [
+      "Andhra Kara Dosa",
+      "Green Chili Dosa",
+      "Curry Leaf Dosa",
+      "Paneer Dosa",
+      "Plain Dosa",
+      "Masala Dosa",
+      "Ghee Dosa",
+      "Ghee Podi Dosa",
+      "Mysore Dosa",
+      "Cheese Dosa",
+      "Chocolate Dosa",
+    ] },
+    { name: "Dosa additions", dishes: ["Ghee", "Podi", "Masala", "Paneer", "Mix veg", "Kara paste", "Green chilli", "Curry leaf"] },
+    { name: "Appetiser", dishes: ["1 vegetarian appetiser"] },
+    { name: "Rice or biryani", dishes: ["1 variety rice or biryani"] },
+    { name: "Dessert", dishes: ["1 dessert"] },
+    { name: "Complimentary beverages", dishes: ["Coffee, Tea, Chaas, Rose milk or Lassi — choose 1"] },
+  ],
+  selections: [
+    { name: "Appetiser", count: 1, replaces: "1 vegetarian appetiser", options: vegetarianStarterChoices },
+    { name: "Variety rice or biryani", count: 1, replaces: "1 variety rice or biryani", options: ["Variety rice", "Vegetable biryani"] },
+    { name: "Dessert", count: 1, replaces: "1 dessert", options: vegetarianDessertChoices },
+    { name: "Complimentary beverages", count: 1, replaces: "Coffee, Tea, Chaas, Rose milk or Lassi — choose 1", options: ["Coffee", "Tea", "Chaas", "Rose milk", "Lassi"] },
+  ],
+};
+
+const liveNaanMenu: CateringMenu = {
+  ...liveDosaMenu,
+  name: "Live Naan Catering",
+  isLiveDosa: false,
+  isLiveNaan: true,
+  image: "/images/occasion-traditional.webp",
+  intro: "Freshly prepared naan at your event, with varieties from the Srivari menu. Your package includes one appetiser, one variety rice or biryani, one dessert, and one complimentary beverage of your choice. Starts from 30 people; pricing upon enquiry.",
+  courses: [
+    { name: "Live naan station", dishes: ["Freshly prepared naan"] },
+    { name: "Available naan varieties", dishes: ["Plain Naan", "Bullet Naan", "Butter Naan", "Garlic Naan", "Gulkhand Paan Naan"] },
+    ...liveDosaMenu.courses.filter((course) => !course.name.toLowerCase().includes("dosa")),
   ],
 };
 
@@ -610,42 +660,10 @@ export const menus: CateringMenu[] = [
       { name: "Tea & coffee", dishes: ["Filter coffee / Masala chai"] },
     ],
   },
-  {
-    name: "Live Dosa Catering",
-    isLiveDosa: true,
-    image: "/images/occasion-live-catering.webp",
-    minimumGuests: 30,
-    intro: "Unlimited dosas, freshly prepared at your event, with a range of additions. Your package includes one appetiser, one variety rice or biryani, one dessert, and one complimentary beverage of your choice. Starts from 30 people; pricing upon enquiry.",
-    courses: [
-      { name: "Live dosa station", dishes: ["Unlimited freshly prepared dosas"] },
-      { name: "Available dosas for your dosa party", dishes: [
-        "Andhra Kara Dosa",
-        "Green Chili Dosa",
-        "Curry Leaf Dosa",
-        "Paneer Dosa",
-        "Plain Dosa",
-        "Masala Dosa",
-        "Ghee Dosa",
-        "Ghee Podi Dosa",
-        "Mysore Dosa",
-        "Cheese Dosa",
-        "Chocolate Dosa",
-      ] },
-      { name: "Dosa additions", dishes: ["Ghee", "Podi", "Masala", "Paneer", "Mix veg", "Kara paste", "Green chilli", "Curry leaf"] },
-      { name: "Appetiser", dishes: ["1 vegetarian appetiser"] },
-      { name: "Rice or biryani", dishes: ["1 variety rice or biryani"] },
-      { name: "Dessert", dishes: ["1 dessert"] },
-      { name: "Complimentary beverages", dishes: ["Coffee, Tea, Chaas, Rose milk or Lassi — choose 1"] },
-    ],
-    selections: [
-      { name: "Appetiser", count: 1, replaces: "1 vegetarian appetiser", options: vegetarianStarterChoices },
-      { name: "Variety rice or biryani", count: 1, replaces: "1 variety rice or biryani", options: ["Variety rice", "Vegetable biryani"] },
-      { name: "Dessert", count: 1, replaces: "1 dessert", options: vegetarianDessertChoices },
-      { name: "Complimentary beverages", count: 1, replaces: "Coffee, Tea, Chaas, Rose milk or Lassi — choose 1", options: ["Coffee", "Tea", "Chaas", "Rose milk", "Lassi"] },
-    ],
-  },
+  liveDosaMenu,
   ...premiumWeddingMenus,
   executiveMeal,
+  liveNaanMenu,
 ];
 
 export function buildPackageMenu(menu: CateringMenu, choices: Record<string, string[]>) {

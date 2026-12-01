@@ -4,11 +4,9 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { OccasionPackages, type MenuSearchRequest } from "./catering-interactions";
 import { Icon } from "./catering-icons";
-import { useThanksgivingSeason } from "./thanksgiving-season";
 import { isSearchReply, keywordPackages, type SearchReply } from "../data/menu-search";
 
 export function CateringHome() {
-  const thanksgiving = useThanksgivingSeason();
   const [searchRequest, setSearchRequest] = useState<MenuSearchRequest | null>(null);
   const [query, setQuery] = useState("");
   const [pending, setPending] = useState(false);
@@ -64,11 +62,11 @@ export function CateringHome() {
       <section className="hero" aria-labelledby="hero-title">
         <Image className="hero-image" src="/images/south-indian-feast.png" alt="A traditional South Indian vegetarian feast with rice, curries, and accompaniments" fill sizes="(max-width: 760px) 100vw, calc(100vw - 180px)" preload />
         <div className="hero-copy">
-          <p className="eyebrow">{thanksgiving ? "SRIVARI · PURE INDIAN VEGETARIAN" : "GOOD FOOD BRINGS PEOPLE TOGETHER"}</p>
+          <p className="eyebrow">SRIVARI · A SEASON TO CELEBRATE</p>
           <span className="gold-rule" aria-hidden="true" />
-          <h1 id="hero-title">{thanksgiving ? <>A Thanksgiving Feast,<br /><span>Catered with Tradition.</span></> : <>Your occasion,<br /><span>our tradition.</span></>}</h1>
-          {thanksgiving && <div className="hero-harvest-ribbon">GOOD FOOD. GRATEFUL HEARTS.</div>}
-          <p>{thanksgiving ? "Gather your loved ones over authentic Indian vegetarian flavours, freshly prepared by Srivari." : "Indian vegetarian catering from our Pleasanton kitchen. From family poojas to office gatherings, bring everyone together over authentic flavours and food made to share."}</p>
+          <h1 id="hero-title">Christmas cheer.<br /><span>Catered with tradition.</span></h1>
+          <div className="hero-holiday-ribbon">GATHER. CELEBRATE. SAVOUR.</div>
+          <p>Make your holiday table a little more special. From Christmas parties to year-end office celebrations, share fresh Indian vegetarian favourites from our Pleasanton kitchen.</p>
           <form className="hero-menu-search" role="search" aria-label="Menu search" onSubmit={searchMenus}>
             <input type="search" name="menu_query" value={query} maxLength={1000} placeholder="Explore your menu" aria-label="Search catering and restaurant menus" aria-controls="menu-search-results" aria-describedby="menu-search-hint" onChange={(event) => {
               setQuery(event.currentTarget.value);

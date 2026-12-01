@@ -14,15 +14,15 @@ import { readCateringPlan, saveCateringPlan, normalizeGuestCount, type MenuChoic
 import { reportSiteActivity } from "../lib/site-activity";
 
 const executiveMealIndex = menus.indexOf(executiveMeal);
-const weddingMenuIndices = [2, 16, 15];
+const weddingMenuIndices = [2, 15, 14];
 
 const occasions: { name: string; formValue: string; description: string; icon: IconName; image: string; menuIndices: number[] }[] = [
   { name: "Weddings", formValue: "Wedding or reception", description: "Wedding thalis, premium Andhra banana leaf dining, and elegant buffet service.", icon: "rings", image: "/images/occasion-weddings.webp", menuIndices: weddingMenuIndices },
-  { name: "Traditional Package", formValue: "Traditional Package", description: "Celebrate with an Andhra, Tamil, or North Indian thali feast.", icon: "menu", image: "/images/occasion-traditional.webp", menuIndices: [1, 3, 7] },
-  { name: "Corporate Events", formValue: "Corporate event", description: "Indian bowls, signature sliders, and creative meeting bites for your team.", icon: "office", image: "/images/occasion-corporate.webp", menuIndices: [11, 12, 13, executiveMealIndex] },
-  { name: "Combos", formValue: "Combos", description: "Choose a complete meal or a South Indian tiffin spread.", icon: "menu", image: "/images/occasion-combos.webp", menuIndices: [0, 8, 9, 10] },
-  { name: "Diwali Catering", formValue: "Diwali celebration", description: "Celebrate Diwali with Classic Feast, Signature Celebration, or live dosa catering.", icon: "lotus", image: "/images/occasion-diwali.webp", menuIndices: [4, 5, 6] },
-  { name: "Live Catering", formValue: "Live catering", description: "Unlimited live dosas with delicious additions and a complete vegetarian spread.", icon: "flame", image: "/images/occasion-live-catering.webp", menuIndices: [14] },
+  { name: "Traditional Package", formValue: "Traditional Package", description: "Celebrate with an Andhra, Tamil, or North Indian thali feast.", icon: "menu", image: "/images/occasion-traditional.webp", menuIndices: [1, 3, 6] },
+  { name: "Corporate Events", formValue: "Corporate event", description: "Indian bowls, signature sliders, and creative meeting bites for your team.", icon: "office", image: "/images/occasion-corporate.webp", menuIndices: [10, 11, 12, executiveMealIndex] },
+  { name: "Combos", formValue: "Combos", description: "Choose a complete meal or a South Indian tiffin spread.", icon: "menu", image: "/images/occasion-combos.webp", menuIndices: [0, 7, 8, 9] },
+  { name: "Feast Package", formValue: "Feast celebration", description: "Celebrate with Classic Feast or Signature Celebration.", icon: "lotus", image: "/images/occasion-diwali.webp", menuIndices: [4, 5] },
+  { name: "Live Catering", formValue: "Live catering", description: "Live dosa or naan catering with your choice of appetiser, rice or biryani, dessert, and beverage.", icon: "flame", image: "/images/occasion-live-catering.webp", menuIndices: [13, menus.findIndex((menu) => menu.isLiveNaan)] },
 ];
 
 function reveal(element: HTMLElement | null) {
@@ -301,7 +301,7 @@ function OccasionPackagesContent({ searchRequest, initialPlan, browserReady }: {
       </div>}
       <div id="occasion-packages" className="packages-region" hidden={!occasion}>
         {occasion && <>
-          <div className="package-heading"><div><p className="eyebrow">YOUR OCCASION / {occasion.name.toUpperCase()}</p><h3 ref={packagesHeading} tabIndex={-1}>{occasion.name === "Combos" ? "Explore our combos" : occasion.name === "Traditional Package" ? "Explore our traditional packages" : occasion.name === "Diwali Catering" ? "Choose Your Diwali Feast" : occasion.name === "Weddings" ? "Explore wedding packages" : occasion.name === "Live Catering" ? "Live Dosa Catering" : "Fresh ideas for your workday"}</h3></div><p>{occasion.name === "Combos" ? "Choose a meal or tiffin combo to explore its complete menu." : occasion.name === "Traditional Package" ? "Choose a thali to explore its complete menu." : occasion.name === "Diwali Catering" ? "Choose Classic Feast, Signature Celebration, or a two-hour Live Dosa Celebration for your event." : occasion.name === "Weddings" ? "Choose a wedding thali, traditional banana leaf dining, or a premium Andhra and North Indian buffet." : occasion.name === "Live Catering" ? "Unlimited dosas, your choice of appetiser, rice or biryani, and dessert — for 30 guests or more." : "Choose an everyday lunch, a celebration spread, a meeting break, or our Executive Feast."}</p></div>
+          <div className="package-heading"><div><p className="eyebrow">YOUR OCCASION / {occasion.name.toUpperCase()}</p><h3 ref={packagesHeading} tabIndex={-1}>{occasion.name === "Combos" ? "Explore our combos" : occasion.name === "Traditional Package" ? "Explore our traditional packages" : occasion.name === "Feast Package" ? "Choose Your Feast" : occasion.name === "Weddings" ? "Explore wedding packages" : occasion.name === "Live Catering" ? "Explore live catering" : "Fresh ideas for your workday"}</h3></div><p>{occasion.name === "Combos" ? "Choose a meal or tiffin combo to explore its complete menu." : occasion.name === "Traditional Package" ? "Choose a thali to explore its complete menu." : occasion.name === "Feast Package" ? "Choose Classic Feast or Signature Celebration for your event." : occasion.name === "Weddings" ? "Choose a wedding thali, traditional banana leaf dining, or a premium Andhra and North Indian buffet." : occasion.name === "Live Catering" ? "Choose live dosa or naan catering with an appetiser, rice or biryani, dessert, and beverage — for 30 guests or more." : "Choose an everyday lunch, a celebration spread, a meeting break, or our Executive Feast."}</p></div>
           {occasion.menuIndices.length === 0 && <div className="package-empty"><p>Contact our team to discuss corporate catering menus and arrangements.</p><a className="button" href="tel:+14088930438">Call +1 (408) 893-0438 <Icon name="arrow" /></a></div>}
           <div className="package-grid">
             {occasion.menuIndices.map((menuIndex, position) => {
@@ -324,7 +324,7 @@ function OccasionPackagesContent({ searchRequest, initialPlan, browserReady }: {
               </Fragment>;
             })}
           </div>
-          <p className="package-note">{occasion.name === "Combos" ? "Menu selections may be combined across South Indian, Andhra, and North Indian favourites, subject to availability." : occasion.name === "Traditional Package" ? "Menu selections and presentation can be tailored to your event." : occasion.name === "Diwali Catering" ? "Classic Feast and Signature Celebration require at least 25 guests. Live Dosa Celebration requires 35 guests and includes a two-hour service. Delivery, tax and additional services are extra." : occasion.name === "Weddings" ? "Menu selections and presentation can be tailored to your wedding." : occasion.name === "Live Catering" ? "Looking for more dosa additions? Share your preferences, date, time, and venue details in your enquiry. Our team will confirm availability, setup, and pricing." : "Suggested vegetarian menus, ready to tailor to your team. Confirm dishes, availability, pricing, packaging, and dietary arrangements before booking."}</p>
+          <p className="package-note">{occasion.name === "Combos" ? "Menu selections may be combined across South Indian, Andhra, and North Indian favourites, subject to availability." : occasion.name === "Traditional Package" ? "Menu selections and presentation can be tailored to your event." : occasion.name === "Feast Package" ? "Classic Feast and Signature Celebration require at least 25 guests. Delivery, tax and additional services are extra." : occasion.name === "Weddings" ? "Menu selections and presentation can be tailored to your wedding." : occasion.name === "Live Catering" ? "Planning live dosa or naan catering? Share your preferences, date, time, and venue details in your enquiry. Our team will confirm availability, setup, and pricing." : "Suggested vegetarian menus, ready to tailor to your team. Confirm dishes, availability, pricing, packaging, and dietary arrangements before booking."}</p>
         </>}
       </div>
       <div id="package-details" hidden={!menu}>
@@ -363,7 +363,7 @@ function OccasionPackagesContent({ searchRequest, initialPlan, browserReady }: {
           </div>}
         </div>}
       </div>
-      {occasion?.name === "Diwali Catering" && <DiwaliNotes />}
+      {occasion?.name === "Feast Package" && <DiwaliNotes />}
       <div id="event-planner" hidden={!showPlanner}>
         {showPlanner && occasion && menu && <div className="planner-section"><div className="planner-intro"><p className="eyebrow">LET’S PLAN YOUR OCCASION</p><h3 ref={plannerHeading} tabIndex={-1}>Your catering plan.</h3><p>Review your package and selected dishes, then enter the number of people and your event date and time. Preview your catering request and add your contact details to send it to our team.</p></div><EventPlanner key={offerSelected && offerActive ? "THANKS10" : "standard"} promotionSelected={offerSelected && offerActive} defaultMenu={plannedMenuName || menu.name} choicesByMenu={choicesByMenu} onEditPackage={editPackage} guestCount={guestCount} onGuestCountChange={setGuestCount} onPackageChange={(name) => {
           const nextMenu = menus.find((item) => item.name === name);
@@ -391,7 +391,7 @@ function EventPlanner({ promotionSelected = false, defaultMenu, choicesByMenu, o
   const [selectionAttempted, setSelectionAttempted] = useState(false);
   const chosenMenu = defaultMenu;
   const plannedMenu = menus.find((menu) => menu.name === chosenMenu);
-  const isLiveDosa = Boolean(plannedMenu?.isLiveDosa);
+  const isLiveStation = Boolean(plannedMenu?.isLiveDosa || plannedMenu?.isLiveNaan);
   const includedService = plannedMenu?.includedService;
   const equipmentNotes = includedService?.planningNotes ?? plannedMenu?.notes ?? [
     "Chafing dishes and ladles are provided free of charge.",
@@ -419,8 +419,8 @@ function EventPlanner({ promotionSelected = false, defaultMenu, choicesByMenu, o
     }
     setSelectionAttempted(false);
     const people = Number(data.get("guests"));
-    const staffCount = isLiveDosa || includedService ? 0 : Number(data.get("service_staff"));
-    const cutlery = !isLiveDosa && data.get("cutlery_and_plates") === "yes";
+    const staffCount = isLiveStation || includedService ? 0 : Number(data.get("service_staff"));
+    const cutlery = !isLiveStation && data.get("cutlery_and_plates") === "yes";
     const date = String(data.get("event_date") ?? "");
     const time = String(data.get("event_time") ?? "");
     const dietaryRequests = dietaryRequestOptions.filter((option) => data.getAll("dietary_requests").includes(option));
@@ -436,7 +436,7 @@ function EventPlanner({ promotionSelected = false, defaultMenu, choicesByMenu, o
       ...(offerNote ? [offerNote] : []),
       ...(plannedMenu?.serves ? [`Package serves: ${plannedMenu.serves}`] : []),
       ...(plannedMenu?.serviceDuration ? [`Service duration: ${plannedMenu.serviceDuration}`] : []),
-      ...(!isLiveDosa ? [
+      ...(!isLiveStation ? [
         ...(includedService ? [
           `Service style: ${includedService.style}`,
           `Service staff: Included — ${includedService.staffing}`,
@@ -481,7 +481,7 @@ function EventPlanner({ promotionSelected = false, defaultMenu, choicesByMenu, o
               <span>{option}</span>
             </label>)}
           </fieldset>
-          {!isLiveDosa && !includedService && <label className="full-width">Do you need service staff?
+          {!isLiveStation && !includedService && <label className="full-width">Do you need service staff?
             <select name="service_staff" defaultValue="0">
               <option value="0">No service staff needed</option>
               {Array.from({ length: 10 }, (_, index) => index + 1).map((count) => <option key={count} value={count}>{count} {count === 1 ? "staff member" : "staff members"}</option>)}
@@ -489,7 +489,7 @@ function EventPlanner({ promotionSelected = false, defaultMenu, choicesByMenu, o
             <span className="planner-extra-help">Service staff pricing is confirmed on enquiry.</span>
           </label>}
           {includedService && <div className="full-width planner-included-service"><IncludedService service={includedService} /></div>}
-          {!isLiveDosa &&
+          {!isLiveStation &&
           <label className="full-width planner-extra-option">
             <input type="checkbox" name="cutlery_and_plates" value="yes" />
             <span>Need cutlery and plates?<span className="planner-extra-help">Pricing is confirmed on enquiry.</span></span>
@@ -512,7 +512,7 @@ function EventPlanner({ promotionSelected = false, defaultMenu, choicesByMenu, o
         <h3>Your catering request preview</h3>
         <p>Check your package, guest count, date, time, and menu below, then add your contact details to send your enquiry.</p>
         <pre>{brief}</pre>
-        <ContactForm key={brief} cateringRequest={{ preview: brief, packageName: chosenMenu, people: savedBrief.people, staff: savedBrief.staff, cutlery: savedBrief.cutlery, date: savedBrief.date, time: savedBrief.time, dietaryRequests: savedBrief.dietaryRequests, includeServiceExtras: !isLiveDosa, includedService }} />
+        <ContactForm key={brief} cateringRequest={{ preview: brief, packageName: chosenMenu, people: savedBrief.people, staff: savedBrief.staff, cutlery: savedBrief.cutlery, date: savedBrief.date, time: savedBrief.time, dietaryRequests: savedBrief.dietaryRequests, includeServiceExtras: !isLiveStation, includedService }} />
       </div>}
     </div>
   );

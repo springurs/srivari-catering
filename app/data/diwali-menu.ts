@@ -1,6 +1,6 @@
 import type { CateringMenu, MenuSelection } from "./catering-menu";
 
-// Transcribed from the supplied “Choose Your Diwali Feast” poster.
+// Feast menus adapted from the original celebration menu.
 const classicSelections: MenuSelection[] = [
   { name: "Starter", count: 1, options: ["Curry Leaf Podi Idly", "Gunpowder Gobi", "Masala Vadai", "Babycorn Pallipalayam"] },
   { name: "Paneer curry", count: 1, options: ["Paneer Butter Masala", "Palak Paneer", "Kadai Paneer"] },
@@ -43,22 +43,14 @@ function feastCourses(groups: MenuSelection[]) {
   return groups.map((group) => ({ name: group.name, dishes: [`Choose ${group.count} ${group.name.toLowerCase()}`] }));
 }
 
-const optionsFor = (name: string) => [...new Set([...classicSelections, ...signatureSelections].filter((group) => group.name === name || name === "Starter" && group.name === "Starters").flatMap((group) => group.options))];
-const liveSelections: MenuSelection[] = [
-  { name: "Starter", count: 1, options: optionsFor("Starter") },
-  { name: "Biryani", count: 1, options: optionsFor("Biryani") },
-  { name: "Dessert", count: 1, options: optionsFor("Dessert") },
-  { name: "Complimentary beverage", count: 1, options: ["Coffee", "Tea", "Chaas", "Rose milk", "Lassi"] },
-];
-
 export const diwaliMenus: CateringMenu[] = [
   {
     name: "Classic Feast",
     image: "/images/occasion-diwali.webp",
     theme: "diwali",
-    pricePerPerson: 17.99,
+    pricePerPerson: 19.99,
     minimumGuests: 25,
-    intro: "Your Diwali table, filled with familiar favourites. Choose one starter, paneer curry, vegetable curry, dal or sambar, biryani, bread, dessert, and raita for your entire event.",
+    intro: "Your celebration table, filled with familiar favourites. Choose one starter, paneer curry, vegetable curry, dal or sambar, biryani, bread, dessert, and raita for your entire event.",
     courses: [...feastCourses(classicSelections), { name: "Included", dishes: ["Steamed rice", "Pickle"] }],
     selections: feastSelections(classicSelections),
     notes: diwaliNotes.slice(0, 2),
@@ -67,29 +59,11 @@ export const diwaliMenus: CateringMenu[] = [
     name: "Signature Celebration",
     image: "/images/occasion-diwali.webp",
     theme: "diwali",
-    pricePerPerson: 19.99,
+    pricePerPerson: 21.99,
     minimumGuests: 25,
-    intro: "A special Diwali spread with two starters and your choice of curry, vegetable curry, dal or sambar, biryani, bread, dessert, raita, and roti pachadi. Maximum one paneer starter; steamed rice and salan are included.",
+    intro: "A special celebration spread with two starters and your choice of curry, vegetable curry, dal or sambar, biryani, bread, dessert, raita, and roti pachadi. Maximum one paneer starter; steamed rice and salan are included.",
     courses: [...feastCourses(signatureSelections), { name: "Included", dishes: ["Steamed rice", "Salan"] }],
     selections: feastSelections(signatureSelections),
     notes: diwaliNotes,
-  },
-  {
-    name: "Live Dosa Celebration",
-    image: "/images/occasion-live-catering.webp",
-    theme: "diwali",
-    isLiveDosa: true,
-    pricePerPerson: 21.99,
-    minimumGuests: 35,
-    serviceDuration: "2-hour service",
-    intro: "Celebrate Diwali with unlimited dosas from our menu and a two-hour live service. Choose one starter, one biryani, one dessert, and one complimentary beverage. Sambar, chutneys, raita, and salan are included.",
-    courses: [
-      { name: "Live dosa station", dishes: ["Unlimited dosas from our menu", "2-hour service"] },
-      { name: "Available dosas for your dosa party", dishes: ["Andhra Kara Dosa", "Green Chili Dosa", "Curry Leaf Dosa", "Paneer Dosa", "Plain Dosa", "Masala Dosa", "Ghee Dosa", "Ghee Podi Dosa", "Mysore Dosa", "Cheese Dosa", "Chocolate Dosa"] },
-      ...feastCourses(liveSelections),
-      { name: "Included", dishes: ["Sambar", "Chutneys", "Raita", "Salan"] },
-    ],
-    selections: feastSelections(liveSelections),
-    notes: [...diwaliNotes.slice(0, 2), "Starter, biryani and dessert choices are drawn from the Diwali feast menus. Confirm your live-station menu and beverage with our team."],
   },
 ];

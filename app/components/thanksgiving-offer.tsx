@@ -16,7 +16,7 @@ function subscribeToOffer(onChange: () => void) {
 }
 
 export function useThanksgivingOffer() {
-  return useSyncExternalStore(subscribeToOffer, isThanksgivingOfferActive, () => true);
+  return useSyncExternalStore(subscribeToOffer, isThanksgivingOfferActive, () => false);
 }
 
 export function ThanksgivingOffer({ onChoose }: { onChoose: () => void }) {
