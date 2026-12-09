@@ -13,7 +13,7 @@
       label: "SRIVARI · PURE INDIAN VEGETARIAN",
       headline: "Make your next gathering delicious.",
       description: "Big celebrations. Little get-togethers. Bring everyone to the table with freshly prepared Indian vegetarian catering.",
-      cta: "Place an online order", path: "/", hash: "a-la-carte",
+      cta: "Claim your holiday offer", path: "/contact", hash: "",
       image: "/images/srivari-catering-wide-background.png", alt: "A platter of vegetarian paneer skewers and chaat appetizers, presented for a celebration",
     },
     catering: {
@@ -47,7 +47,7 @@
       image: "/images/package-power-lunch.webp", alt: "A vegetarian rice bowl prepared for an office lunch",
     },
   };
-  // Retain the installed Diwali tag for the new online catering creative.
+  // Retain the installed Diwali tag for the current holiday catering offer.
   const requestedCampaign = script.dataset.campaign;
   const campaignName = Object.hasOwn(campaigns, requestedCampaign || "") ? requestedCampaign : "catering";
   const campaign = campaigns[campaignName];
@@ -63,7 +63,6 @@
     destination.searchParams.set("utm_medium", "referral");
     destination.searchParams.set("utm_campaign", `srivari-${campaignName}`);
     destination.searchParams.set("utm_content", placement);
-    if (campaignName === "diwali" && Date.now() < Date.parse("2026-11-27T00:00:00-08:00")) destination.searchParams.set("promo", "THANKS10");
   }
 
   const assetOrigin = new URL(script.src).origin;
@@ -73,7 +72,7 @@
   const shadow = host.attachShadow({ mode: "open" });
   const stylesheet = document.createElement("link");
   stylesheet.rel = "stylesheet";
-  stylesheet.href = new URL("srivari-catering.css?v=online-catering-five-seconds-31", script.src).href;
+  stylesheet.href = new URL("srivari-catering.css?v=holiday-gentle-snow-42", script.src).href;
   shadow.append(stylesheet);
 
   const element = (tag, className, text) => {
@@ -84,127 +83,51 @@
   };
   if (campaignName === "diwali") {
     host.dataset.theme = "light";
-    // Document-level font faces are also available inside the isolated shadow root.
-    if (!document.head.querySelector("link[data-srivari-banner-fonts]")) {
-      const fonts = element("link", "");
-      fonts.rel = "stylesheet";
-      fonts.href = new URL("srivari-catering-fonts.css?v=1", script.src).href;
-      fonts.dataset.srivariBannerFonts = "true";
-      document.head.append(fonts);
-    }
-    const endsAt = Date.parse("2026-11-27T00:00:00-08:00");
-    const promotionActive = !isEzCater && Date.now() < endsAt;
-    const slideContent = [
-      { image: "/images/srivari-catering-event-spread.jpg", title: "Buffets, bites & drinks.", highlight: "Your celebration, catered.", description: "A welcoming buffet, beautifully presented bites and drinks for your guests. Bring every part of your celebration together with Srivari." },
-      { image: "/images/srivari-catering-dessert-display.jpg", title: "Dessert cups.", highlight: "Little treats. Big smiles.", description: "Give your celebration a sweet finishing touch with individual dessert cups, beautifully presented and ready for your guests to enjoy." },
-      { image: "/images/srivari-catering-dessert-trays.jpg", title: "Sweet treats, ready.", highlight: "Made for a crowd.", description: "Planning a bigger gathering? Add individually portioned desserts to your catering spread, so every guest gets a little sweetness." },
-      { image: "/images/occasion-live-catering.webp", title: "Live dosa catering.", highlight: "Fresh off the griddle.", description: "Bring the sizzle to your celebration with golden dosas prepared live. Crisp, warm and served fresh for your guests." },
-    ];
     const banner = element("section", "online-banner");
-    banner.setAttribute("aria-label", "Srivari online catering promotion");
-    const visual = element("div", "online-visual");
-    const photo = element("img", "online-photo");
-    photo.src = `${assetOrigin}${campaign.image}`;
-    photo.alt = campaign.alt;
-    photo.width = 2172; photo.height = 724; photo.loading = "lazy";
-    visual.append(photo);
-    const slideshow = element("div", "online-slideshow");
-    slideshow.setAttribute("aria-hidden", "true");
-    for (const [index, { image }] of slideContent.entries()) {
-      const slide = element("img", `online-slide online-slide--${index}`);
-      slide.src = `${assetOrigin}${image}`;
-      slide.alt = ""; slide.loading = "lazy"; slide.decoding = "async";
-      slideshow.append(slide);
-    }
-    visual.append(slideshow);
-    const pauseSlideshow = element("button", "online-slideshow-toggle", "Ⅱ");
-    pauseSlideshow.type = "button";
-    pauseSlideshow.setAttribute("aria-label", "Pause catering slideshow");
-    pauseSlideshow.setAttribute("aria-pressed", "false");
-    pauseSlideshow.title = "Pause catering slideshow";
-    pauseSlideshow.addEventListener("click", () => {
-      const paused = banner.classList.toggle("is-slideshow-paused");
-      pauseSlideshow.textContent = paused ? "▶" : "Ⅱ";
-      pauseSlideshow.setAttribute("aria-pressed", String(paused));
-      pauseSlideshow.setAttribute("aria-label", paused ? "Resume catering slideshow" : "Pause catering slideshow");
-      pauseSlideshow.title = paused ? "Resume catering slideshow" : "Pause catering slideshow";
-    });
-    const pattern = element("div", "online-catering-pattern");
-    pattern.setAttribute("aria-hidden", "true");
-    const cornerLogo = element("img", "online-corner-logo");
-    cornerLogo.src = `${assetOrigin}/icon.png`;
-    cornerLogo.alt = "Srivari"; cornerLogo.width = 28; cornerLogo.height = 28;
-    const watermark = element("img", "online-watermark");
-    watermark.src = `${assetOrigin}/images/srivari-logo.png`;
-    watermark.alt = ""; watermark.setAttribute("aria-hidden", "true");
+    banner.setAttribute("aria-label", "Srivari holiday catering offer: 10% off all catering orders over $500");
+    const badge = element("div", "online-discount");
+    badge.setAttribute("aria-label", "10 percent off holiday offer");
+    const amount = element("div", "online-discount-amount");
+    amount.append(element("strong", "", "10"), element("span", "online-discount-percent", "%"));
+    badge.append(element("span", "online-discount-label", "SEASONAL SAVINGS"), amount, element("span", "online-discount-off", "OFF"));
     const copy = element("div", "online-copy");
-    const brand = element("div", "online-brand-name");
-    brand.append(element("span", "", "SRIVARI CATERING"));
-    const messages = element("div", "online-messages");
-    messages.setAttribute("aria-live", "off");
-    for (const [index, content] of slideContent.entries()) {
-      const message = element("div", "online-slide-copy");
-      message.style.animationDelay = `${index * 5}s`;
-      const title = element("h2", "online-title", content.title);
-      title.append(element("span", "online-title-highlight", content.highlight));
-      message.append(title, element("p", "online-description", content.description));
-      messages.append(message);
-    }
-    copy.append(brand, messages);
+    const brand = element("div", "online-brand");
+    const logo = element("img", "online-logo");
+    logo.src = `${assetOrigin}/icon.png`; logo.alt = "Srivari"; logo.width = 32; logo.height = 32;
+    brand.append(logo, element("span", "", "SRIVARI · VEGETARIAN CATERING"));
+    const headline = element("h2", "online-title", "A full table.");
+    headline.append(element("span", "online-title-accent", "A little less to do."));
+    copy.append(brand, headline, element("p", "online-description", "For all catering orders over $500 this holiday season."), element("p", "online-detail", "Let us handle the food. You enjoy the company."));
     const actions = element("div", "online-actions");
-    const orderGroup = element("div", "online-order-group");
-    const cta = element("a", "online-cta");
-    cta.append(element("span", "online-order-label", isEzCater ? "Order on ezCater" : "ORDER NOW"));
+    const cta = element("a", "online-cta", isEzCater ? "Order on ezCater" : "Plan your gathering");
     cta.href = destination.href; cta.target = "_blank"; cta.rel = "noopener noreferrer";
-    cta.append(element("span", "", " ↗"), element("span", "sr-only", " (opens in a new tab)"));
-    orderGroup.append(cta);
-    if (promotionActive) orderGroup.append(element("p", "online-order-caption", "Save 10% when you order online"));
-    const call = element("a", "online-call", "Let’s talk catering");
-    call.href = "tel:+14088930438"; call.setAttribute("aria-label", "Call Srivari catering at (408) 893-0438");
-    actions.append(orderGroup, call);
-    copy.append(actions);
-    banner.append(visual, pattern, watermark, cornerLogo, pauseSlideshow, copy);
-    if (promotionActive) {
-      const ticket = element("aside", "online-ticket");
-      ticket.setAttribute("aria-label", "Online catering offer");
-      const priceTag = element("div", "online-price-tag");
-      priceTag.append(element("strong", "", "10%"), element("span", "", "OFF"));
-      ticket.append(priceTag, element("span", "online-ticket-eyebrow", "ONLINE-ONLY SAVINGS"), element("h3", "online-offer-heading", "Great catering.\nExtra savings."));
-      const offerOrderGroup = element("div", "online-order-group online-offer-order-group");
-      const orderLink = element("a", "online-offer-order");
-      orderLink.append(element("span", "online-order-label", "ORDER NOW"), element("span", "", "↗"));
-      orderLink.href = destination.href; orderLink.target = "_blank"; orderLink.rel = "noopener noreferrer";
-      orderLink.append(element("span", "sr-only", " (opens in a new tab)"));
-      offerOrderGroup.append(orderLink, element("p", "online-order-caption", "Save 10% when you order online"));
-      const reveal = element("button", "online-reveal", "Reveal your offer ✦");
-      reveal.type = "button"; reveal.setAttribute("aria-expanded", "false");
-      const code = element("code", "online-ticket-code", "THANKS10");
-      code.hidden = true;
-      const status = element("p", "online-ticket-status", "Reveal your code. Save on your feast.");
-      status.setAttribute("role", "status");
-      let revealed = false;
-      reveal.addEventListener("click", async () => {
-        if (Date.now() >= endsAt) { ticket.remove(); return; }
-        if (!revealed) {
-          revealed = true; code.hidden = false;
-          reveal.textContent = "Copy offer code";
-          reveal.setAttribute("aria-expanded", "true");
-          ticket.classList.add("is-revealed");
-          status.textContent = "Your offer code: THANKS10.";
-        } else {
-          try { await navigator.clipboard.writeText("THANKS10"); status.textContent = "Copied! Your code is THANKS10."; }
-          catch { status.textContent = "Your code is THANKS10. Select the code to copy it."; }
-        }
-      });
-      ticket.append(element("p", "online-ticket-message", "Your catering favourites, 10% off when you place your order online."), element("p", "online-ticket-terms", "Orders over $40 · Ends Nov 26, 2026"), offerOrderGroup, code, reveal, status);
-      banner.append(ticket);
-      function expireOffer() {
-        if (!ticket.isConnected) return;
-        if (Date.now() >= endsAt) ticket.remove();
-        else setTimeout(expireOffer, Math.min(endsAt - Date.now(), 2_147_483_647));
-      }
-      setTimeout(expireOffer, Math.min(endsAt - Date.now(), 2_147_483_647));
+    cta.append(element("span", "sr-only", " (opens in a new tab)"));
+    const call = element("a", "online-call", "Call (408) 893-0438");
+    call.href = "tel:+14088930438";
+    const snow = element("div", "online-snow");
+    snow.setAttribute("aria-hidden", "true");
+    for (let index = 0; index < 18; index += 1) {
+      const track = element("span", "online-snow-track");
+      track.style.left = `${(index * 37 + 5) % 97}%`;
+      track.style.setProperty("--fall-duration", `${8 + index % 7}s`);
+      track.style.setProperty("--fall-delay", `${-(index * 5 % 17)}s`);
+      track.append(element("span", index % 5 === 0 ? "online-flake is-crystal" : "online-flake", index % 5 === 0 ? "❄" : ""));
+      snow.append(track);
     }
+    const snowToggle = element("button", "online-snow-toggle", "❄");
+    snowToggle.type = "button";
+    snowToggle.setAttribute("aria-label", "Snowfall");
+    snowToggle.setAttribute("aria-pressed", "true");
+    snowToggle.title = "Pause snowfall";
+    snowToggle.addEventListener("click", () => {
+      snow.hidden = !snow.hidden;
+      snowToggle.setAttribute("aria-pressed", String(!snow.hidden));
+      snowToggle.title = snow.hidden ? "Resume snowfall" : "Pause snowfall";
+    });
+    const secondaryActions = element("div", "online-secondary-actions");
+    secondaryActions.append(call, snowToggle);
+    actions.append(cta, secondaryActions);
+    banner.append(badge, copy, actions, snow);
     shadow.append(banner);
     if (container === script.parentElement) container.insertBefore(host, script);
     else container.append(host);

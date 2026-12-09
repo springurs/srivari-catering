@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties, type ReactNode } from "react";
+import Link from "next/link";
 
 const snowflakes = Array.from({ length: 56 }, (_, index) => ({
   left: `${(index * 37 + 9) % 100}%`,
@@ -17,7 +18,7 @@ export function HolidaySeason({ children }: { children: ReactNode }) {
   return <div className="holiday-theme">
     <div className="holiday-note">
       <span className="holiday-note-star" aria-hidden="true">✧</span>
-      <span>Christmas gatherings, made delicious.</span>
+      <Link className="holiday-top-offer" href="/contact"><strong>10% OFF</strong> all catering orders over $500 <span>· Holiday season</span></Link>
       <button className="holiday-snow-toggle" type="button" aria-pressed={snowEnabled} aria-controls="holiday-snow" onClick={() => setSnowEnabled((enabled) => !enabled)}>
         <span aria-hidden="true">❄</span> Snow {snowEnabled ? "on" : "off"}
       </button>

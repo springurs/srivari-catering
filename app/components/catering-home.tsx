@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { OccasionPackages, type MenuSearchRequest } from "./catering-interactions";
 import { Icon } from "./catering-icons";
+import { HolidayOfferBanner } from "./holiday-offer-banner";
 import { isSearchReply, keywordPackages, type SearchReply } from "../data/menu-search";
 
 export function CateringHome() {
@@ -62,11 +63,11 @@ export function CateringHome() {
       <section className="hero" aria-labelledby="hero-title">
         <Image className="hero-image" src="/images/south-indian-feast.png" alt="A traditional South Indian vegetarian feast with rice, curries, and accompaniments" fill sizes="(max-width: 760px) 100vw, calc(100vw - 180px)" preload />
         <div className="hero-copy">
-          <p className="eyebrow">SRIVARI · A SEASON TO CELEBRATE</p>
+          <p className="eyebrow">SRIVARI · CELEBRATE THE HOLIDAY SEASON</p>
           <span className="gold-rule" aria-hidden="true" />
-          <h1 id="hero-title">Christmas cheer.<br /><span>Catered with tradition.</span></h1>
+          <h1 id="hero-title">Holiday cheer.<br /><span>Catered with tradition.</span></h1>
           <div className="hero-holiday-ribbon">GATHER. CELEBRATE. SAVOUR.</div>
-          <p>Make your holiday table a little more special. From Christmas parties to year-end office celebrations, share fresh Indian vegetarian favourites from our Pleasanton kitchen.</p>
+          <p>Make your holiday table a little more special. From family gatherings to year-end office celebrations, share fresh Indian vegetarian favourites from our Pleasanton kitchen.</p>
           <form className="hero-menu-search" role="search" aria-label="Menu search" onSubmit={searchMenus}>
             <input type="search" name="menu_query" value={query} maxLength={1000} placeholder="Explore your menu" aria-label="Search catering and restaurant menus" aria-controls="menu-search-results" aria-describedby="menu-search-hint" onChange={(event) => {
               setQuery(event.currentTarget.value);
@@ -85,6 +86,7 @@ export function CateringHome() {
           </div>
         </div>
       </section>
+      <HolidayOfferBanner />
       <OccasionPackages searchRequest={searchRequest} />
     </>
   );
