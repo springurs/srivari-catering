@@ -1,5 +1,16 @@
 export type CheckoutContact = { name: string; email: string; phone: string };
 
+export function validateSubscriptionContact(input: unknown) {
+  if (!input || typeof input !== "object") return null;
+  const value = input as Record<string, unknown>;
+  if (typeof value.firstName !== "string" || typeof value.lastName !== "string") return null;
+  const firstName = value.firstName.trim();
+  const lastName = value.lastName.trim();
+  if (!firstName || !lastName || firstName.length > 60 || lastName.length > 60) return null;
+  const contact = validateCheckoutContact({ ...value, name: `${firstName} ${lastName}` });
+  return contact?.email && contact.phone ? { ...contact, firstName, lastName } : null;
+}
+
 export function validateCheckoutContact(input: unknown): CheckoutContact | null {
   if (!input || typeof input !== "object") return null;
   const value = input as Record<string, unknown>;

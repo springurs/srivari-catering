@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { cartLines, formatMoney, getCartOptions, type OrderSize } from "../data/checkout-menu";
+import { cartItemKey, cartLines, formatMoney, getCartOptions, type OrderSize } from "../data/checkout-menu";
 import { readCart, setCart, useCart } from "../lib/checkout-cart";
 import { ContactForm } from "../components/contact-form";
 import { validateCheckoutContact } from "../data/checkout-contact";
@@ -38,10 +38,10 @@ function ConfiguredCheckout({ sessionId, canceled, sandbox }: { sessionId: strin
     {sessionId ? <PaymentStatus key={sessionId} sessionId={sessionId} mode={config.mode} sandbox={sandbox} /> : <><p className="eyebrow">SRIVARI CATERING</p><h1>Your cart</h1><p className="checkout-intro">Review your selections and order details, then continue to secure payment.</p><OrderForm canceled={canceled} mode={config.mode} mock={config.mock} sandbox={sandbox} /></>}
   </>;
 }
-function PaymentStatus({ sessionId, mode, sandbox }: { sessionId: string; mode: CheckoutConfig["mode"]; sandbox: boolean }) {
+export function PaymentStatus({ sessionId, mode, sandbox, subscription = false }: { sessionId: string; mode: CheckoutConfig["mode"]; sandbox: boolean; subscription?: boolean }) {
   const [state, setState] = useState("pending");
   const [error, setError] = useState("");
-  const [details, setDetails] = useState<{ confirmationNumber: string; date: string; time: string } | null>(null);
+  const [details, setDetails] = useState<{ confirmationNumber: string; date: string; time: string; lunchPlan?: string } | null>(null);
   const [refresh, setRefresh] = useState(0);
   const confirmed = ["paid", "mock_paid"].includes(state);
   useEffect(() => {
@@ -55,7 +55,10 @@ function PaymentStatus({ sessionId, mode, sandbox }: { sessionId: string; mode: 
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Could not check payment status.");
         setState(data.status);
-        if (["paid", "mock_paid"].includes(data.status) && typeof data.confirmationNumber === "string") setDetails({ confirmationNumber: data.confirmationNumber, date: data.pickup?.date ?? "", time: data.pickup?.time ?? "" });
+        if (["paid", "mock_paid"].includes(data.status) && typeof data.confirmationNumber === "string") {
+          setDetails({ confirmationNumber: data.confirmationNumber, date: data.pickup?.date ?? "", time: data.pickup?.time ?? "", lunchPlan: data.lunchPlan });
+          if (data.kind === "lunch_subscription") try { sessionStorage.removeItem("srivari-lunch-payment-attempt"); } catch { /* The payment confirmation remains available. */ }
+        }
         if (["paid", "mock_paid"].includes(data.status) && JSON.stringify(readCart()) === JSON.stringify(data.cart)) setCart([]);
         if (data.status === "pending" && ++attempts < 20) timer = setTimeout(check, 3500);
       } catch (err) { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Could not check payment status."); }
@@ -64,25 +67,27 @@ function PaymentStatus({ sessionId, mode, sandbox }: { sessionId: string; mode: 
     return () => { controller.abort(); clearTimeout(timer); };
   }, [sessionId, sandbox, refresh]);
   useEffect(() => {
-    document.title = `${confirmed ? "Thank you for your order" : "Order payment status"} | Srivari Catering`;
-  }, [confirmed]);
-  const title = confirmed ? "Thank you for your order!" : error ? "We couldn’t confirm your payment" : state === "failed" ? "Your payment needs attention" : state === "expired" ? "Your checkout has expired" : "We’re confirming your payment";
+    document.title = `${confirmed ? subscription ? "Subscription confirmed" : "Thank you for your order" : "Order payment status"} | Srivari Catering`;
+  }, [confirmed, subscription]);
+  const title = confirmed ? subscription ? "Your subscription is confirmed!" : "Thank you for your order!" : error ? "We couldn’t confirm your payment" : state === "failed" ? "Your payment needs attention" : state === "expired" ? "Your checkout has expired" : "We’re confirming your payment";
   const description = state === "mock_paid" ? "Your demo checkout is complete. No payment was taken and no real food order was placed." : confirmed ? mode === "live" ? "Your payment is confirmed. Thank you for choosing Srivari Catering." : "Your sandbox payment is confirmed. This test does not place a real food order." : error ? "Please check your payment status again or contact our team for help." : state === "failed" ? "Your payment wasn’t completed. Your items are saved so you can return to your order and try again." : state === "expired" ? "This payment link is no longer active. Return to your saved order to start a new checkout." : "We’re waiting for confirmation from Stripe. Some payment methods take a little longer; your order will be confirmed here once payment is received.";
   return <div className={`order-confirmation${confirmed ? " is-confirmed" : ""}`}>
     <header className="confirmation-heading">
       <div className="confirmation-icon"><Icon name={confirmed ? "check" : error || state === "failed" ? "close" : "clock"} /></div>
-      <p className="eyebrow">{confirmed ? "ORDER CONFIRMED" : "YOUR SRIVARI ORDER"}</p>
+      <p className="eyebrow">{confirmed ? subscription ? "SUBSCRIPTION CONFIRMED" : "ORDER CONFIRMED" : "YOUR SRIVARI ORDER"}</p>
       <h1>{title}</h1>
       <p role="status" className="confirmation-description">{description}</p>
     </header>
     {confirmed && details && <div className="confirmation-receipt">
       <div className="confirmation-number"><span>Order confirmation number</span><code>{details.confirmationNumber}</code><p>Keep this number handy if you contact us about your order.</p></div>
+      {subscription && details.lunchPlan && <div className="confirmation-number"><span>Your plan &amp; schedule</span><p>{details.lunchPlan}</p></div>}
       <div className="confirmation-pickup">
         <div><Icon name="calendar" /><div><h2>Requested pickup</h2><p>{details.date ? new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${details.date}T00:00:00Z`)) : "Our team will confirm your pickup date"}</p>{details.time && <p>{new Intl.DateTimeFormat("en-US", { timeStyle: "short", timeZone: "UTC" }).format(new Date(`2000-01-01T${details.time}:00Z`))} Pacific time</p>}<span>Subject to our team’s confirmation.</span></div></div>
         <div><Icon name="pin" /><div><h2>Pickup location</h2><p>Srivari Pleasanton</p><p>3180 Santa Rita Rd<br />Pleasanton, CA 94566</p></div></div>
       </div>
     </div>}
     <div className="confirmation-message">
+      {confirmed && subscription && <p>Your prepaid plan is confirmed. We’ll email your plan, pickup dates, and pickup details to you. Our team receives a copy too. Your plan does not renew automatically.</p>}
       {confirmed && <p>Our team will contact you if we have any questions about your order.</p>}
       <p>If you have any questions, please reach out to us at <a href="mailto:srivaripleasanton@gmail.com">srivaripleasanton@gmail.com</a>.</p>
       {error && <p className="contact-form-error" role="alert">{error}</p>}
@@ -101,7 +106,10 @@ function OrderForm({ canceled, mode, mock, sandbox }: { canceled: boolean; mode:
   const lines = cartLines(cart);
   const subtotal = lines.reduce((n, item) => n + item.unitCents * item.quantity, 0);
   const [fulfillment, setFulfillment] = useState<"pickup" | "delivery">("pickup");
-  const [date, setDate] = useState("");
+  const [requestedDate, setDate] = useState("");
+  const lunchOnly = cart.length > 0 && cart.every(item => item.lunchDates);
+  const lunchStart = cart.flatMap(item => item.lunchDates ?? []).sort()[0] ?? "";
+  const date = lunchOnly ? lunchStart : requestedDate;
   const [time, setTime] = useState("");
   const [address, setAddress] = useState("");
   const [contactDetails, setContactDetails] = useState({ name: "", email: "", phone: "" });
@@ -128,9 +136,9 @@ function OrderForm({ canceled, mode, mock, sandbox }: { canceled: boolean; mode:
     <div className="checkout-layout">
     <div className="checkout-panel checkout-details-panel">
       <ul className="checkout-items">{lines.map((item, index) => {
-        const key = `${item.trayId}:${item.size}`;
+        const key = cartItemKey(item);
         const editing = editingItem === key;
-        const editorId = `edit-${item.trayId}-${item.size}`;
+        const editorId = `edit-cart-item-${index}`;
         return <li key={key}>
           <div className="checkout-item-info"><h2>{item.name}</h2><p>{item.quantity} × {formatMoney(item.unitCents)} each</p></div>
           <strong className="checkout-item-total">{formatMoney(item.unitCents * item.quantity)}</strong>
@@ -142,7 +150,7 @@ function OrderForm({ canceled, mode, mock, sandbox }: { canceled: boolean; mode:
             event.preventDefault();
             const quantity = Number(itemDraft.quantity);
             if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) { setItemError("Choose a quantity from 1 to 99."); return; }
-            const otherIndex = cart.findIndex((row, i) => i !== index && row.trayId === item.trayId && row.size === itemDraft.size);
+            const otherIndex = cart.findIndex((row, i) => i !== index && cartItemKey(row) === cartItemKey({ ...item, size: itemDraft.size }));
             if (otherIndex !== -1 && cart[otherIndex].quantity + quantity > 99) { setItemError("This tray size is already in your cart. The combined quantity cannot exceed 99."); return; }
             setCart(cart.flatMap((row, i) => i === index ? otherIndex === -1 ? [{ ...row, size: itemDraft.size, quantity }] : [] : i === otherIndex ? [{ ...row, quantity: row.quantity + quantity }] : [row]));
             setEditingItem(null); setItemError(""); invalidate();
@@ -213,10 +221,10 @@ function OrderForm({ canceled, mode, mock, sandbox }: { canceled: boolean; mode:
           <label className="checkout-radio"><input type="radio" name="fulfillment" checked={fulfillment === "delivery"} onChange={() => { setFulfillment("delivery"); invalidate(); }} />Delivery — Quote by location</label>
           </div>
           <div className="checkout-schedule" role="group" aria-label={`Requested ${fulfillment} date and time`} aria-describedby="checkout-schedule-help">
-            <label>{fulfillment === "pickup" ? "Pickup" : "Delivery"} date<input type="date" name="requestedDate" required value={date} onChange={e => { setDate(e.target.value); invalidate(); }} /></label>
+            <label>{fulfillment === "pickup" ? "Pickup" : "Delivery"} date<input type="date" name="requestedDate" required readOnly={lunchOnly} value={date} onChange={e => { setDate(e.target.value); invalidate(); }} /></label>
             <label>{fulfillment === "pickup" ? "Pickup" : "Delivery"} time<input type="time" name="requestedTime" required value={time} onChange={e => { setTime(e.target.value); invalidate(); }} /></label>
           </div>
-          <p className="checkout-field-hint" id="checkout-schedule-help">All times are Pacific. Our team will confirm availability.</p>
+          <p className="checkout-field-hint" id="checkout-schedule-help">All times are Pacific. Our team will confirm availability.{lunchOnly && " Your first lunch date is set by the plan schedule shown above."}</p>
           {fulfillment === "delivery" ? <label>Delivery address<textarea required rows={3} maxLength={500} minLength={10} autoComplete="street-address" placeholder="Street address, city, state and ZIP" value={address} onChange={e => { setAddress(e.target.value); invalidate(); }} /></label> : <p>Pickup: 3180 Santa Rita Rd, Pleasanton, CA 94566.</p>}
         </fieldset>
       </form>
@@ -224,7 +232,7 @@ function OrderForm({ canceled, mode, mock, sandbox }: { canceled: boolean; mode:
     <aside className="checkout-payment-panel" aria-labelledby="checkout-summary-title">
       <p className="eyebrow">{fulfillment === "pickup" ? "SECURE CHECKOUT" : "DELIVERY QUOTE"}</p>
       <h2 id="checkout-summary-title">Your order summary</h2>
-      <ul className="checkout-summary-items" aria-label="Order summary items">{lines.map(item => <li key={`${item.trayId}:${item.size}`}><div><strong>{item.name}</strong><span>{item.quantity} × {formatMoney(item.unitCents)}</span></div><span>{formatMoney(item.unitCents * item.quantity)}</span></li>)}</ul>
+      <ul className="checkout-summary-items" aria-label="Order summary items">{lines.map(item => <li key={cartItemKey(item)}><div><strong>{item.name}</strong><span>{item.quantity} × {formatMoney(item.unitCents)}</span></div><span>{formatMoney(item.unitCents * item.quantity)}</span></li>)}</ul>
       <div className="checkout-summary-contact"><h3>Contact details</h3><p>{contactDetails.name.trim() || "Add your full name"}</p>{contactDetails.email.trim() && <p>{contactDetails.email.trim()}</p>}{contactDetails.phone.trim() && <p>{contactDetails.phone.trim()}</p>}{!contactDetails.email.trim() && !contactDetails.phone.trim() && <p className="checkout-summary-placeholder">Add an email or phone number</p>}</div>
       <dl className="checkout-summary-details">
         <div><dt>Fulfillment</dt><dd>{fulfillment === "pickup" ? "Free pickup" : "Delivery · quote by location"}</dd></div>
@@ -237,7 +245,7 @@ function OrderForm({ canceled, mode, mock, sandbox }: { canceled: boolean; mode:
         <input id="checkout-promotion" name="promotionCode" form="checkout-order-form" maxLength={32} placeholder="Enter offer code" autoComplete="off" spellCheck={false} disabled={busy} value={promotionCode} onChange={event => { setPromotionCode(event.target.value); invalidate(); }} aria-describedby="checkout-promotion-status" aria-invalid={Boolean(offerError)} />
         <p id="checkout-promotion-status" role="status">{offerError || (discount ? "THANKS10 applied · 10% off before tax." : "Have an offer code? Add it before payment.")}</p>
       </div>}
-      <dl className="checkout-totals"><div><dt>Tray subtotal</dt><dd>{formatMoney(subtotal)}</dd></div><div><dt>{fulfillment === "pickup" ? "Pickup fee" : "Delivery fee"}</dt><dd>{fulfillment === "pickup" ? "Free" : "Location-based quote"}</dd></div><div><dt>Tax</dt><dd>{fulfillment === "pickup" ? mock ? "Not charged in local mock" : mode === "live" ? "Shown at checkout" : "Shown in Stripe; omitted if sandbox tax is not set" : "Confirmed with final quote"}</dd></div></dl>
+      <dl className="checkout-totals"><div><dt>Order subtotal</dt><dd>{formatMoney(subtotal)}</dd></div><div><dt>{fulfillment === "pickup" ? "Pickup fee" : "Delivery fee"}</dt><dd>{fulfillment === "pickup" ? "Free" : "Location-based quote"}</dd></div><div><dt>Tax</dt><dd>{fulfillment === "pickup" ? mock ? "Not charged in local mock" : mode === "live" ? "Shown at checkout" : "Shown in Stripe; omitted if sandbox tax is not set" : "Confirmed with final quote"}</dd></div></dl>
       {discount > 0 && <dl className="checkout-totals checkout-discount"><div><dt>THANKS10 · 10% off</dt><dd>−{formatMoney(discount)}</dd></div><div><dt>Subtotal after discount</dt><dd>{formatMoney(subtotal - discount)}</dd></div></dl>}
       <p className="checkout-help">{fulfillment === "delivery" ? "Our team confirms availability, delivery fee and the final total before arranging payment. No payment is collected here." : mock ? "Complete a simulated payment to preview the success screen. No Stripe call, charge or food order is made." : mode === "live" ? "Continue to Stripe to review the final total and pay securely." : "Continue to Stripe to review the final test total. This sandbox does not place real food orders."}</p>
       <button className="button checkout-payment-button" type="submit" form="checkout-order-form" disabled={busy || Boolean(editingItem)}>{fulfillment === "delivery" ? "Request delivery quote" : busy ? "Opening checkout…" : mock ? "Complete mock checkout" : "Make my payment"}<Icon name="arrow" /></button>

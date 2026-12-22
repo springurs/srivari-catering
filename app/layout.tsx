@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { homeTitle, homeDescription, siteName, siteUrl } from "./data/site-seo";
 import "./globals.css";
 import "./holiday.css";
+import "./daily-lunch.css";
 import "./thanksgiving-offer.css";
 
 const geistSans = Geist({

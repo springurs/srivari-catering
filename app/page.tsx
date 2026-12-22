@@ -1,4 +1,7 @@
+import { Suspense } from "react";
+import { CurryPlans } from "./components/curry-plans";
 import { CateringHome } from "./components/catering-home";
+import { DailyLunchSection } from "./components/daily-lunch-section";
 import { SiteFrame } from "./components/site-frame";
 import { AboutSection } from "./components/about-section";
 import { ALaCarteSection } from "./components/a-la-carte-section";
@@ -16,6 +19,8 @@ export default function Home() {
       <PageActivity />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageStructuredData(homeTitle, homeDescription, "/")).replace(/</g, "\\u003c") }} />
       <CateringHome />
+      <DailyLunchSection />
+      <Suspense><CurryPlans /></Suspense>
       <OrderingPartners />
       <AboutSection />
       <SignatureTraysSection />

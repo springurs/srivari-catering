@@ -1,12 +1,15 @@
 import Stripe from "stripe";
-import { cartLines, validateCart } from "../app/data/checkout-menu";
+import { cartLines, getLunchMeals, validateCart } from "../app/data/checkout-menu";
+import { lunchDatesValid, pacificToday } from "../app/data/lunch-schedule";
 import type { ReportDatabase } from "./daily-reports";
 import { readLimited } from "./restaurant-menu";
-import { validateCheckoutContact } from "../app/data/checkout-contact";
+import { validateCheckoutContact, validateSubscriptionContact } from "../app/data/checkout-contact";
+import { sendSubscriptionEmails, subscriptionEmailReady, type SubscriptionEmailEnv } from "./subscription-emails";
 import { isLoopbackHost } from "../app/data/local-checkout-mode";
 import { promotionError, discountedUnitCents } from "../app/data/checkout-promotion";
 
-export type CheckoutEnv = {
+export type CheckoutEnv = SubscriptionEmailEnv & {
+  SANDBOX_SUBSCRIPTION_EMAIL?: SubscriptionEmailEnv["SUBSCRIPTION_EMAIL"];
   REPORT_DB?: ReportDatabase;
   STRIPE_RESTRICTED_KEY?: string;
   STRIPE_WEBHOOK_SECRET?: string;
@@ -34,6 +37,7 @@ export function checkoutEnvForRequest(request: Request, env: CheckoutEnv): Check
   return {
     ...env,
     STRIPE_MODE: "sandbox",
+    SUBSCRIPTION_EMAIL: env.SANDBOX_SUBSCRIPTION_EMAIL ?? env.SUBSCRIPTION_EMAIL,
     STRIPE_RESTRICTED_KEY: env.STRIPE_SANDBOX_RESTRICTED_KEY,
     STRIPE_WEBHOOK_SECRET: env.STRIPE_SANDBOX_WEBHOOK_SECRET,
     PICKUP_TAX_RATE_ID: env.SANDBOX_PICKUP_TAX_RATE_ID,
@@ -54,14 +58,18 @@ export function validOrder(input: unknown) {
   if (!input || typeof input !== "object") return null;
   const body = input as Record<string, unknown>;
   const cart = validateCart(body.cart);
-  const contact = validateCheckoutContact(body.contact);
+  const subscription = body.kind === "lunch_subscription";
+  if (body.kind !== undefined && !subscription) return null;
+  if (subscription ? !cart || cart.length !== 1 || !getLunchMeals(cart[0].trayId) || cart[0].quantity !== 1 : cart?.some(item => getLunchMeals(item.trayId))) return null;
+  const contact = subscription ? validateSubscriptionContact(body.contact) : validateCheckoutContact(body.contact);
   if (!cart || !contact || !uuid(body.orderId) || body.fulfillment !== "pickup" || typeof body.date !== "string" || typeof body.time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(body.time)
     || !/^\d{4}-\d{2}-\d{2}$/.test(body.date) || !Number.isFinite(Date.parse(body.date))
     || new Date(body.date).toISOString().slice(0, 10) !== body.date
     || body.date < new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date())) return null;
   if (body.promotionCode !== undefined && (typeof body.promotionCode !== "string" || body.promotionCode.length > 32)) return null;
   const promotionCode = typeof body.promotionCode === "string" ? body.promotionCode.trim().toUpperCase() : "";
-  return { orderId: body.orderId, cart, date: body.date, time: body.time, fulfillment: "pickup" as const, contact, promotionCode };
+  if (subscription && promotionCode) return null;
+  return { orderId: body.orderId, cart, date: body.date, time: body.time, fulfillment: "pickup" as const, contact, promotionCode, ...(subscription ? { kind: "lunch_subscription" as const } : {}) };
 }
 async function findOrder(env: CheckoutEnv, id: string) {
   const { results } = await env.REPORT_DB!.prepare("SELECT * FROM checkout_orders WHERE id = ?1").bind(id).all<Order>();
@@ -94,34 +102,63 @@ export async function handleCheckout(request: Request, env: CheckoutEnv, stripe?
       const order = results[0];
       if (!order || !["paid", "mock_paid"].includes(order.status)) return json({ status: order?.status ?? "pending" });
       const saved = JSON.parse(order.payload_json);
-      return json({ status: order.status, cart: saved.cart, confirmationNumber: `SRV-${order.id.toUpperCase()}`, pickup: { date: saved.date, time: saved.time } });
+      return json({ status: order.status, cart: saved.cart, confirmationNumber: `SRV-${order.id.toUpperCase()}`, pickup: { date: saved.date, time: saved.time }, ...(saved.kind ? { kind: saved.kind, lunchPlan: cartLines(saved.cart)[0].name } : {}) });
     }
-    if (path !== "/api/checkout/session") return json({ error: "Not found." }, 404);
+    const signup = path === "/api/checkout/subscribe";
+    if (!signup && path !== "/api/checkout/session") return json({ error: "Not found." }, 404);
     const input = validOrder(body);
-    if (!input) return json({ error: "Enter your full name and a valid email or phone number, and choose valid trays and a pickup date and time. Delivery needs a location-based quote before payment." }, 400);
+    if (!input || (signup && !input.kind)) return json({ error: body.kind === "lunch_subscription" ? "Enter your first name, last name, valid email and phone, and select one plan with dates and a pickup time." : "Enter your full name and a valid email or phone number, and choose valid trays and a pickup date and time. Subscribe to lunch plans from the lunch subscription page." }, 400);
+    if (input.kind && !mock && !subscriptionEmailReady(env)) return json({ error: "Subscription confirmation emails are being configured. Please contact Srivari before subscribing." }, 503);
+    if (input.cart.some(item => {
+      const meals = getLunchMeals(item.trayId);
+      return meals && !lunchDatesValid(item.lunchDates, meals, pacificToday());
+    })) return json({ error: "Please reselect pickup dates from the available calendar weeks. This week is available only while at least 3 weekdays remain. Past dates and weekends are unavailable." }, 400);
+    if (input.cart.every(item => item.lunchDates) && input.date !== input.cart.flatMap(item => item.lunchDates ?? []).sort()[0]) {
+      return json({ error: "The first pickup date must match the earliest selected pickup date." }, 400);
+    }
     const currentLines = cartLines(input.cart);
     const offerError = promotionError(input.promotionCode, currentLines.reduce((sum, line) => sum + line.unitCents * line.quantity, 0));
     if (offerError) return json({ error: offerError }, 400);
     const taxRate = mock ? "" : env.PICKUP_TAX_RATE_ID ?? "";
     if (!mock && ((!taxRate && (live || env.SANDBOX_ALLOW_NO_TAX !== "true")) || (taxRate && !/^txr_[a-zA-Z0-9]+$/.test(taxRate)))) return json({ error: "Checkout is waiting for tax configuration." }, 503);
-    if (!mock) stripe ??= stripeClient(env);
-    const payload = JSON.stringify({ cart: input.cart, date: input.date, time: input.time, fulfillment: input.fulfillment, contact: input.contact, ...(input.promotionCode ? { promotionCode: input.promotionCode } : {}) });
+    if (!signup && !mock) stripe ??= stripeClient(env);
+    const payload = JSON.stringify({ cart: input.cart, date: input.date, time: input.time, fulfillment: input.fulfillment, contact: input.contact, ...(input.kind ? { kind: input.kind } : {}), ...(input.promotionCode ? { promotionCode: input.promotionCode } : {}) });
     const lines = JSON.stringify(currentLines);
     // Pin prices, tax rate and expiry before Stripe; retries use exactly the same parameters.
-    await env.REPORT_DB.prepare("INSERT OR IGNORE INTO checkout_orders (id, payload_json, lines_json, tax_rate, expires_at, stripe_mode) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
+    if (signup || !input.kind) await env.REPORT_DB.prepare("INSERT OR IGNORE INTO checkout_orders (id, payload_json, lines_json, tax_rate, expires_at, stripe_mode) VALUES (?1, ?2, ?3, ?4, ?5, ?6)")
       .bind(input.orderId, payload, lines, taxRate, Math.floor(Date.now() / 1000) + 23 * 3600, mode).run();
     const order = await findOrder(env, input.orderId);
+    if (!order) return json({ error: "Subscribe before making payment." }, 409);
     if (order.payload_json !== payload) return json({ error: "Your order changed. Start a new checkout." }, 409);
     if (order.stripe_mode !== mode) return json({ error: "Payment mode changed. Start a new checkout.", closed: true }, 409);
+    if (signup) {
+      if (order.status !== "pending" || order.expires_at < Date.now() / 1000 + 1800) return json({ error: "This subscription has closed.", closed: true }, 409);
+      const subtotal = (JSON.parse(order.lines_json) as ReturnType<typeof cartLines>).reduce((sum, line) => sum + line.unitCents * line.quantity, 0);
+      if (!mock) {
+        try { await sendSubscriptionEmails(env, order, subtotal, !live, "signup"); }
+        catch { return json({ error: "Your subscription was saved. Select Subscribe again to retry email delivery. You have not been charged." }, 503); }
+      }
+      return json({ subscribed: true, subtotal, confirmationNumber: `SRV-${order.id.toUpperCase()}` });
+    }
+    if (input.kind && !mock) {
+      const { results } = await env.REPORT_DB.prepare("SELECT recipient_kind FROM subscription_signup_emails WHERE order_id = ?1 AND state = 'sent'").bind(order.id).all();
+      if (results.length !== 2) return json({ error: "Complete subscription signup before payment." }, 409);
+    }
     if (mock) {
       const sessionId = `mock_${order.id}`;
       if (!["pending", "mock_paid"].includes(order.status) || (order.session_id && order.session_id !== sessionId)) return json({ error: "Start a new order for mock checkout.", closed: true }, 409);
       await env.REPORT_DB.prepare("UPDATE checkout_orders SET status = 'mock_paid', session_id = ?1, updated_at = ?2 WHERE id = ?3 AND status IN ('pending', 'mock_paid')")
         .bind(sessionId, Date.now(), order.id).run();
-      return json({ mock: true, url: `${env.CHECKOUT_ORIGIN}/checkout?session_id=${sessionId}` });
+      return json({ mock: true, url: `${env.CHECKOUT_ORIGIN}/${input.kind ? "lunch-subscription" : "checkout"}?session_id=${sessionId}` });
     }
     if (order.status !== "pending") return json({ error: order.status === "paid" ? "This order has already been paid." : "This checkout has closed. Start a new order.", closed: true }, 409);
     if (!order.session_id && order.expires_at < Date.now() / 1000 + 1800) return json({ error: "Checkout expired. Start a new order.", closed: true }, 410);
+    const returnPage = input.kind ? "lunch-subscription" : "checkout";
+    const cancelParams = new URLSearchParams();
+    if (localSandbox) cancelParams.set("flag", "sandbox");
+    if (input.kind) cancelParams.set("plan", (input.cart[0].trayId.startsWith("curry-") ? "curry-" : "") + getLunchMeals(input.cart[0].trayId));
+    if (input.promotionCode) cancelParams.set("promo", input.promotionCode);
+    cancelParams.set("canceled", "1");
     let session: Stripe.Checkout.Session;
     if (order.session_id) session = await stripe!.checkout.sessions.retrieve(order.session_id);
     else {
@@ -141,8 +178,8 @@ export async function handleCheckout(request: Request, env: CheckoutEnv, stripe?
         phone_number_collection: { enabled: true },
         shipping_options: [{ shipping_rate_data: { type: "fixed_amount", display_name: "Free pickup — Pleasanton", fixed_amount: { amount: 0, currency: "usd" } } }],
         custom_text: { submit: { message: live ? `Pickup at 3180 Santa Rita Rd, Pleasanton, CA 94566. Requested: ${input.date} at ${input.time} Pacific time. Tax is shown in the total. Our team will confirm pickup timing.` : `Sandbox test only. Pickup at 3180 Santa Rita Rd, Pleasanton, CA 94566. Requested: ${input.date} at ${input.time} Pacific time. ${order.tax_rate ? "Tax shown in total." : "Tax is omitted for this sandbox test."} This is not a real food order.` } },
-        success_url: `${env.CHECKOUT_ORIGIN}/checkout?${localSandbox ? "flag=sandbox&" : ""}session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${env.CHECKOUT_ORIGIN}/checkout?${localSandbox ? "flag=sandbox&" : ""}${input.promotionCode ? `promo=${input.promotionCode}&` : ""}canceled=1`, expires_at: order.expires_at,
+        success_url: `${env.CHECKOUT_ORIGIN}/${returnPage}?${localSandbox ? "flag=sandbox&" : ""}session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${env.CHECKOUT_ORIGIN}/${returnPage}?${cancelParams}`, expires_at: order.expires_at,
       }, { idempotencyKey: `srivari-checkout-${order.id}` });
       if (session.livemode !== live) throw new Error("Unexpected payment mode.");
       await env.REPORT_DB.prepare("UPDATE checkout_orders SET session_id = ?1 WHERE id = ?2").bind(session.id, order.id).run();
@@ -175,10 +212,12 @@ export async function handleStripeWebhook(request: Request, env: CheckoutEnv, st
     if ((session.amount_subtotal != null || promotionCode) && session.amount_subtotal !== subtotal) return json({ error: "Payment subtotal does not match." }, 400);
     if (!order.tax_rate && session.amount_total !== subtotal) return json({ error: "Payment total does not match." }, 400);
     const paid = ["checkout.session.completed", "checkout.session.async_payment_succeeded"].includes(event.type) && session.payment_status === "paid";
+    if (paid && (!Number.isSafeInteger(session.amount_total) || session.amount_total! < 0)) return json({ error: "Invalid payment total." }, 400);
     const state = paid ? "paid" : event.type === "checkout.session.expired" ? "expired" : event.type === "checkout.session.async_payment_failed" ? "failed" : "pending";
     // Paid is terminal: duplicated or delayed events cannot undo payment confirmation.
     await env.REPORT_DB.prepare("UPDATE checkout_orders SET status = CASE WHEN status = 'paid' THEN 'paid' ELSE ?1 END, session_id = ?2, customer_json = ?3, updated_at = ?4 WHERE id = ?5")
       .bind(state, session.id, JSON.stringify(session.customer_details ?? null), Date.now(), id).run();
+    if (paid) await sendSubscriptionEmails(env, order, session.amount_total!, !isLive(env));
     return json({ received: true });
   } catch { return json({ error: "Order update failed; retry webhook." }, 500); }
 }

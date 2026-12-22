@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import Stripe from "stripe";
 import { cartLines, validateCart, aLaCarteCartId, getCartOptions } from "../app/data/checkout-menu";
+import { lunchCalendar, lunchCalendarOffsets, lunchDatesValid, lunchWeekdays, pacificToday } from "../app/data/lunch-schedule";
 import { aLaCarteCategories } from "../app/data/a-la-carte-menu";
 import { handleCheckout, handleStripeWebhook, stripeClient, mockCheckoutEnabled, checkoutEnvForRequest } from "../worker/checkout";
 import { withSandboxFlag } from "../app/data/local-checkout-mode";
@@ -13,12 +14,19 @@ const origin = "https://srivaricatering.com";
 const cart = [{ trayId: "gongura-corn-pesarattu-rolls", size: "quarter", quantity: 2 }];
 const date = "2099-12-20";
 const contact = { name: "Test Customer", email: "customer@example.com", phone: "" };
+const subscriber = { firstName: "Test", lastName: "Customer", email: "customer@example.com", phone: "4085550123" };
 const offerNow = Date.parse("2026-11-16T12:00:00-08:00");
 function setup() {
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync("migrations/0002_checkout_orders.sql", "utf8"));
   db.exec(readFileSync("migrations/0003_checkout_mode.sql", "utf8"));
+  db.exec(readFileSync("migrations/0004_lunch_subscription_emails.sql", "utf8"));
+  db.exec(readFileSync("migrations/0005_subscription_signup_emails.sql", "utf8"));
   const env = { CHECKOUT_ORIGIN: origin, STRIPE_RESTRICTED_KEY: "rk_test_fixture", STRIPE_WEBHOOK_SECRET: "whsec_fixture", SANDBOX_ALLOW_NO_TAX: "true", SEARCH_RATE_LIMITER: { async limit() { return { success: true }; } }, REPORT_DB: { prepare(query) { let values = []; return { bind(...v) { values = v; return this; }, async run() { return { meta: { changes: Number(db.prepare(query).run(...values).changes) } }; }, async all() { return { results: db.prepare(query).all(...values) }; } }; } } };
+  const emails = [];
+  env.SUBSCRIPTION_EMAIL_FROM = "reports@srivaricatering.com";
+  env.SUBSCRIPTION_EMAIL_TO = "srivaripleasanton@gmail.com";
+  env.SUBSCRIPTION_EMAIL = { async send(message) { emails.push(message); return { messageId: crypto.randomUUID() }; } };
   const calls = [];
   const sessions = new Map();
   const stripe = { checkout: { sessions: {
@@ -27,7 +35,7 @@ function setup() {
   } } };
   const request = (body, path = "/api/checkout/session", headers = {}) => new Request(origin + path, { method: "POST", headers: { origin, "content-type": "application/json", ...headers }, body: JSON.stringify(body) });
   const body = { orderId: crypto.randomUUID(), cart, date, time: "13:30", fulfillment: "pickup", contact };
-  return { db, env, calls, stripe, sessions, request, body };
+  return { db, env, calls, emails, stripe, sessions, request, body };
 }
 test("THANKS10 enforces its code, strict $40 minimum and Pacific expiry boundary", () => {
   assert.equal(promotionError("THANKS10", 4000, offerNow), "THANKS10 applies to orders over $40 before tax.");
@@ -92,6 +100,102 @@ test("cart validation rejects bad catalog IDs, sizes, quantities, duplicates and
   assert.equal(cartLines(cart)[0].unitCents, 4500);
 });
 const aLaCarteItem = name => aLaCarteCategories.flatMap(category => category.items).find(item => item.name === name);
+test("lunch plans and per-meal extras use fixed catalog prices", () => {
+  const choices = [
+    ["daily-lunch-3-extras-0", 3499],
+    ["daily-lunch-5-extras-0", 5499],
+    ["daily-lunch-20-extras-0", 20999],
+    ["daily-lunch-1-extras-0", 1299],
+    ["daily-lunch-5-extras-3", 8489], // Soup and dessert for five meals.
+    ["daily-lunch-20-extras-16", 24979], // Buttermilk for twenty meals.
+    ["daily-lunch-1-extras-31", 2794], // All five extras for one meal.
+  ];
+  for (const [trayId, price] of choices) {
+    const meals = Number(trayId.split("-")[2]);
+    const lunchDates = lunchWeekdays(lunchCalendar("2099-12-20")[0], meals);
+    const validated = validateCart([{ trayId, size: "pack", quantity: 1, unitCents: 1, lunchDates }]);
+    assert.ok(validated);
+    assert.equal(cartLines(validated)[0].unitCents, price);
+  }
+  for (const trayId of ["daily-lunch-3-extras-32", "daily-lunch-2-extras-0", "daily-lunch-5-extras--1"]) {
+    assert.equal(validateCart([{ trayId, size: "pack", quantity: 1 }]), null);
+  }
+  assert.equal(validateCart([{ trayId: "daily-lunch-5-extras-0", size: "quarter", quantity: 1 }]), null);
+});
+test("lunch plan extras reach Stripe and persisted orders at server prices", async () => {
+  const f = setup();
+  try {
+    const lunchDates = lunchWeekdays(lunchCalendar(pacificToday())[7], 5);
+    const lunch = [{ trayId: "daily-lunch-5-extras-3", size: "pack", quantity: 1, unitCents: 1, lunchDates }];
+    assert.equal((await startSubscriptionPayment(f, { ...f.body, kind: "lunch_subscription", contact: subscriber, cart: lunch, date: lunchDates[0] })).status, 200);
+    const line = f.calls[0].params.line_items[0];
+    assert.equal(line.price_data.unit_amount, 8489);
+    assert.equal(line.quantity, 1);
+    assert.match(line.price_data.product_data.name, /Soup, Dessert/);
+    assert.match(line.price_data.product_data.name, /extras with every meal/);
+    const saved = JSON.parse(f.db.prepare("SELECT lines_json FROM checkout_orders").get().lines_json);
+    assert.equal(saved[0].unitCents, 8489);
+    assert.deepEqual(saved[0].lunchDates, lunchDates);
+  } finally { f.db.close(); }
+});
+test("lunch calendar starts January 4, 2027 and keeps a rolling two-week window", () => {
+  assert.equal(pacificToday(new Date("2026-12-19T07:59:00Z")), "2026-12-18");
+  assert.equal(pacificToday(new Date("2026-12-19T08:00:00Z")), "2026-12-19");
+  const launch = lunchCalendar("2026-12-20");
+  assert.equal(launch[0], "2027-01-04");
+  assert.equal(launch[13], "2027-01-17");
+  assert.deepEqual(lunchCalendarOffsets("2026-12-20"), [0, 7]);
+  assert.ok(lunchDatesValid(["2027-01-04", "2027-01-05", "2027-01-06"], 3, "2026-12-20"));
+  assert.equal(lunchDatesValid(["2026-12-28", "2026-12-29", "2026-12-30"], 3), false);
+  for (const dates of [
+    ["2027-01-08", "2027-01-09", "2027-01-11"],
+    ["2027-01-08", "2027-01-10", "2027-01-11"],
+    ["2027-01-07", "2027-01-11", "2027-01-12"],
+    ["2027-01-11", "2027-01-12", "2027-01-18"],
+    ["2027-01-11", "2027-01-11", "2027-01-12"],
+    ["2027-01-12", "2027-01-11", "2027-01-13"],
+    ["2027-01-11", "2027-01-12"],
+    ["2027-02-30", "2027-03-01", "2027-03-02"],
+  ]) assert.equal(lunchDatesValid(dates, 3, "2027-01-08"), false);
+  const monthly = lunchWeekdays("2027-01-11", 20);
+  assert.equal(monthly.at(-1), "2027-02-05");
+  assert.ok(lunchDatesValid(monthly, 20, "2027-01-08"));
+  assert.ok(lunchDatesValid(lunchWeekdays("2027-01-11", 5), 5, "2027-01-08"));
+  assert.equal(lunchDatesValid(lunchWeekdays("2027-01-04", 5), 5, "2027-01-08"), false);
+  assert.equal(lunchDatesValid(lunchWeekdays("2027-01-12", 5), 5, "2027-01-08"), false);
+});
+test("current week is offered only when at least three weekdays remain, including today", () => {
+  for (const date of ["2027-01-04", "2027-01-05", "2027-01-06"]) assert.deepEqual(lunchCalendarOffsets(date), [0, 7]);
+  for (const date of ["2027-01-07", "2027-01-08", "2027-01-09", "2027-01-10"]) assert.deepEqual(lunchCalendarOffsets(date), [7]);
+  assert.equal(lunchDatesValid(["2027-01-07"], 1, "2027-01-07"), false);
+  assert.ok(lunchDatesValid(["2027-01-11"], 1, "2027-01-07"));
+  assert.equal(lunchDatesValid(lunchWeekdays("2027-01-08", 20), 20, "2027-01-08"), false);
+});
+test("cart keeps identical lunch plans with different dates separate", () => {
+  const first = { trayId: "daily-lunch-3-extras-0", size: "pack", quantity: 1, lunchDates: ["2027-01-04", "2027-01-05", "2027-01-06"] };
+  const second = { ...first, lunchDates: ["2027-01-05", "2027-01-06", "2027-01-07"] };
+  assert.equal(validateCart([first, second]).length, 2);
+  assert.equal(validateCart([first, first]), null);
+  assert.equal(validateCart([{ ...first, lunchDates: undefined }]), null);
+  assert.equal(validateCart([{ ...cart[0], lunchDates: first.lunchDates }]), null);
+});
+test("server rejects weekend, expired and out-of-window lunch dates before payment", async () => {
+  const f = setup();
+  try {
+    const nextWeek = lunchCalendar(pacificToday()).slice(7);
+    const choices = [
+      [nextWeek[0], nextWeek[1], nextWeek[5]],
+      ["2099-12-21", "2099-12-22", "2099-12-23"],
+      ["2020-12-21", "2020-12-22", "2020-12-23"],
+    ];
+    for (const lunchDates of choices) {
+      const lunch = [{ trayId: "daily-lunch-3-extras-0", size: "pack", quantity: 1, lunchDates }];
+      assert.equal((await handleCheckout(f.request({ ...f.body, kind: "lunch_subscription", contact: subscriber, cart: lunch, date: lunchDates[0] }), f.env, f.stripe)).status, 400);
+    }
+    assert.equal(f.calls.length, 0);
+    assert.equal(f.db.prepare("SELECT COUNT(*) AS n FROM checkout_orders").get().n, 0);
+  } finally { f.db.close(); }
+});
 test("mixed carts price a la carte trays, bread packs, individual sweets and drinks on the server", async () => {
   const f = setup();
   const mixed = [cart[0],
@@ -469,4 +573,235 @@ test("live webhooks accept signed live events, reject test events, and persist l
   const status = await (await handleCheckout(f.request({ sessionId }, "/api/checkout/status"), f.env, f.stripe)).json();
   assert.equal(status.status, "paid");
   f.db.close();
+});
+
+async function startSubscriptionPayment(f, body) {
+  const signup = await handleCheckout(f.request(body, "/api/checkout/subscribe"), f.env, f.stripe);
+  assert.equal(signup.status, 200);
+  assert.equal(f.calls.length, 0);
+  assert.equal(f.emails.length, 2);
+  for (const email of f.emails) {
+    assert.match(email.subject, /payment pending/i);
+    assert.doesNotMatch(email.text, /amount paid/i);
+  }
+  f.emails.length = 0; // Isolate subsequent payment receipts.
+  return handleCheckout(f.request(body), f.env, f.stripe);
+}
+function subscriptionBody(f, overrides = {}) {
+  const lunchDates = lunchWeekdays(lunchCalendar(pacificToday())[0], 5);
+  return { ...f.body, kind: 'lunch_subscription', contact: subscriber, cart: [{ trayId: 'daily-lunch-5-extras-1', size: 'pack', quantity: 1, lunchDates }], date: lunchDates[0], ...overrides };
+}
+async function subscriptionEvent(f, body, { type = 'checkout.session.completed', payment_status = 'paid', amount_total = 6994, amount_subtotal = 6994, live = false } = {}) {
+  const row = f.db.prepare('SELECT session_id FROM checkout_orders WHERE id = ?').get(body.orderId);
+  const sdk = new Stripe('rk_test_fixture');
+  const payload = JSON.stringify({ id: crypto.randomUUID(), type, livemode: live, data: { object: { id: row.session_id, client_reference_id: body.orderId, metadata: { order_id: body.orderId }, currency: 'usd', amount_total, amount_subtotal, payment_status } } });
+  const signature = await sdk.webhooks.generateTestHeaderStringAsync({ payload, secret: f.env.STRIPE_WEBHOOK_SECRET, cryptoProvider: Stripe.createSubtleCryptoProvider() });
+  return handleStripeWebhook(new Request(origin + '/api/stripe/webhook', { method: 'POST', headers: { 'stripe-signature': signature }, body: payload }), f.env, sdk);
+}
+test('subscription checkout requires all four contact fields and rejects cart-flow bypasses', async () => {
+  const f = setup();
+  try {
+    const good = subscriptionBody(f);
+    for (const contact of [
+      { ...subscriber, firstName: '' }, { ...subscriber, lastName: ' ' },
+      { ...subscriber, email: '' }, { ...subscriber, phone: '' },
+      { ...subscriber, email: 'bad@' }, { ...subscriber, phone: '123' },
+      { ...subscriber, firstName: 'Test\nInjected' },
+    ]) assert.equal((await handleCheckout(f.request({ ...good, contact }), f.env, f.stripe)).status, 400);
+    assert.equal((await handleCheckout(f.request({ ...good, kind: undefined }), f.env, f.stripe)).status, 400);
+    assert.equal((await handleCheckout(f.request({ ...good, cart: [{ ...good.cart[0], quantity: 2 }] }), f.env, f.stripe)).status, 400);
+    assert.equal((await handleCheckout(f.request({ ...good, cart }), f.env, f.stripe)).status, 400);
+    assert.equal(f.calls.length, 0);
+    assert.equal((await startSubscriptionPayment(f, good)).status, 200);
+    assert.equal(f.calls[0].params.mode, 'payment');
+    assert.equal(f.calls[0].params.customer_email, subscriber.email);
+    assert.match(f.calls[0].params.success_url, /\/lunch-subscription\?session_id=/);
+    assert.match(f.calls[0].params.cancel_url, /\/lunch-subscription\?plan=5&canceled=1/);
+    assert.equal(f.calls[0].params.success_url.includes(subscriber.email), false);
+    const saved = JSON.parse(f.db.prepare('SELECT payload_json FROM checkout_orders').get().payload_json);
+    assert.equal(saved.kind, 'lunch_subscription');
+    assert.equal(saved.contact.firstName, 'Test');
+    assert.equal(f.emails.length, 0);
+  } finally { f.db.close(); }
+});
+test('subscription start cutoff is enforced by the API before any payment is created', async () => {
+  const f = setup();
+  try {
+    const body = subscriptionBody(f);
+    const lunchDates = ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01'];
+    assert.equal((await handleCheckout(f.request({ ...body, date: lunchDates[0], cart: [{ ...body.cart[0], lunchDates }] }), f.env, f.stripe)).status, 400);
+    assert.equal(f.calls.length, 0);
+  } finally { f.db.close(); }
+});
+test('subscription email setup is required before Stripe payment', async () => {
+  const f = setup();
+  try {
+    delete f.env.SUBSCRIPTION_EMAIL;
+    assert.equal((await handleCheckout(f.request(subscriptionBody(f)), f.env, f.stripe)).status, 503);
+    assert.equal(f.calls.length, 0);
+  } finally { f.db.close(); }
+});
+test('paid subscriptions notify customer and business once; pending, invalid and duplicate events do not send extra mail', async () => {
+  const f = setup();
+  try {
+    const body = subscriptionBody(f);
+    await startSubscriptionPayment(f, body);
+    assert.equal((await subscriptionEvent(f, body, { payment_status: 'unpaid' })).status, 200);
+    assert.equal(f.emails.length, 0);
+    assert.equal((await subscriptionEvent(f, body, { amount_subtotal: 1 })).status, 400);
+    assert.equal(f.emails.length, 0);
+    assert.equal((await subscriptionEvent(f, body, { type: 'checkout.session.async_payment_succeeded' })).status, 200);
+    assert.equal(f.emails.length, 2);
+    assert.equal(f.emails[0].to, subscriber.email);
+    assert.equal(f.emails[1].to, 'srivaripleasanton@gmail.com');
+    assert.match(f.emails[0].subject, /SANDBOX TEST/);
+    assert.match(f.emails[0].text, /5-day lunch plan \+ Soup/);
+    assert.match(f.emails[0].text, /\$69.94/);
+    assert.match(f.emails[0].text, /Jan/);
+    assert.match(f.emails[1].text, /4085550123/);
+    assert.equal((await subscriptionEvent(f, body)).status, 200);
+    assert.equal((await subscriptionEvent(f, body, { type: 'checkout.session.expired', payment_status: 'unpaid' })).status, 200);
+    assert.equal(f.emails.length, 2);
+    assert.deepEqual(f.db.prepare('SELECT state FROM lunch_subscription_emails').all().map(r => r.state), ['sent', 'sent']);
+  } finally { f.db.close(); }
+});
+test('failed business email retries without repeating the customer confirmation', async () => {
+  const f = setup();
+  try {
+    const body = subscriptionBody(f);
+    await startSubscriptionPayment(f, body);
+    const send = f.env.SUBSCRIPTION_EMAIL.send;
+    let fail = true;
+    f.env.SUBSCRIPTION_EMAIL.send = async message => { if (message.to === f.env.SUBSCRIPTION_EMAIL_TO && fail) throw Error('temporary provider failure'); return send(message); };
+    assert.equal((await subscriptionEvent(f, body)).status, 500);
+    assert.equal(f.emails.length, 1);
+    assert.equal(f.db.prepare('SELECT status FROM checkout_orders').get().status, 'paid');
+    fail = false;
+    assert.equal((await subscriptionEvent(f, body)).status, 200);
+    assert.equal(f.emails.length, 2);
+    assert.equal(f.emails.filter(m => m.to === subscriber.email).length, 1);
+  } finally { f.db.close(); }
+});
+test('customer-supplied names are escaped in subscription HTML emails', async () => {
+  const f = setup();
+  try {
+    const body = subscriptionBody(f, { contact: { ...subscriber, firstName: '<b>Test</b>' } });
+    await startSubscriptionPayment(f, body);
+    assert.equal((await subscriptionEvent(f, body)).status, 200);
+    assert.match(f.emails[0].html, /&lt;b&gt;Test&lt;\/b&gt;/);
+    assert.equal(f.emails[0].html.includes('<b>Test</b>'), false);
+  } finally { f.db.close(); }
+});
+
+test("paid lunch subscriptions notify both recipients independently and retry only failed delivery", async t => {
+  const f = setup();
+  t.after(() => f.db.close());
+  const body = subscriptionBody(f);
+  assert.equal((await startSubscriptionPayment(f, body)).status, 200);
+  const send = f.env.SUBSCRIPTION_EMAIL.send;
+  f.env.SUBSCRIPTION_EMAIL.send = async message => {
+    if (message.to === subscriber.email) throw Error("Temporary delivery failure");
+    return send(message);
+  };
+  assert.equal((await subscriptionEvent(f, body)).status, 500);
+  assert.deepEqual(f.emails.map(message => message.to), [f.env.SUBSCRIPTION_EMAIL_TO]);
+  assert.ok(f.emails[0].text.includes(subscriber.phone));
+  f.env.SUBSCRIPTION_EMAIL.send = send;
+  assert.equal((await subscriptionEvent(f, body)).status, 200);
+  assert.equal((await subscriptionEvent(f, body)).status, 200);
+  assert.deepEqual(f.emails.map(message => message.to), [f.env.SUBSCRIPTION_EMAIL_TO, subscriber.email]);
+  assert.match(f.emails[1].text, /Thank you, Test!/);
+});
+test('live subscription confirmation includes tax, plan details, and no sandbox label', async () => {
+  const f = setup(); enableLive(f);
+  try {
+    const body = subscriptionBody(f);
+    await startSubscriptionPayment(f, body);
+    assert.equal((await subscriptionEvent(f, body, { live: true, amount_total: 7600 })).status, 200);
+    assert.equal(f.emails.length, 2);
+    assert.equal(f.emails[0].subject.includes('SANDBOX'), false);
+    assert.match(f.emails[0].text, /\$76.00/);
+    const sessionId = f.db.prepare('SELECT session_id FROM checkout_orders').get().session_id;
+    const data = await (await handleCheckout(f.request({ sessionId }, '/api/checkout/status'), f.env, f.stripe)).json();
+    assert.equal(data.kind, 'lunch_subscription');
+    assert.match(data.lunchPlan, /5-day lunch plan \+ Soup/);
+    assert.equal(data.contact, undefined);
+  } finally { f.db.close(); }
+});
+test('concurrent paid webhook deliveries do not duplicate subscription emails', async () => {
+  const f = setup();
+  try {
+    const body = subscriptionBody(f);
+    await startSubscriptionPayment(f, body);
+    await Promise.all([subscriptionEvent(f, body), subscriptionEvent(f, body)]);
+    assert.equal((await subscriptionEvent(f, body)).status, 200);
+    assert.equal(f.emails.length, 2);
+  } finally { f.db.close(); }
+});
+
+test("curry plans use server prices and confirm both recipients", async t => {
+  for (const [days, cents] of [[1, 2499], [3, 6999], [5, 10999], [10, 21998]]) {
+    const f = setup();
+    t.after(() => f.db.close());
+    const lunchDates = lunchWeekdays(lunchCalendar(pacificToday())[7], days);
+    const trayId = `curry-${days}`;
+    const curryChoices = Object.fromEntries(lunchDates.map((date, i) => [date, ["Sambar", "Rasam", i ? "Vepudu / Poriyal" : "Pappu / Kootu"]]));
+    const body = subscriptionBody(f, { date: lunchDates[0], cart: [{ trayId, size: "pack", quantity: 1, lunchDates, curryChoices }] });
+    assert.equal((await startSubscriptionPayment(f, body)).status, 200);
+    const params = f.calls[0].params;
+    assert.equal(params.line_items[0].price_data.unit_amount, cents);
+    assert.equal(new URL(params.cancel_url).searchParams.get("plan"), `curry-${days}`);
+    assert.equal((await subscriptionEvent(f, body, { amount_total: cents, amount_subtotal: cents })).status, 200);
+    assert.deepEqual(f.emails.map(mail => mail.to).sort(), [subscriber.email, f.env.SUBSCRIPTION_EMAIL_TO].sort());
+    for (const mail of f.emails) {
+      assert.match(mail.subject, /curry subscription/i);
+      assert.ok(mail.text.includes(`${days * 3} × 16 oz curries`));
+      assert.match(mail.text, /Sambar, Rasam, Pappu \/ Kootu/);
+      if (days > 1) assert.match(mail.text, /Sambar, Rasam, Vepudu \/ Poriyal/);
+      assert.doesNotMatch(mail.text, /onion|garlic/i);
+    }
+  }
+  assert.equal(lunchDatesValid(lunchWeekdays("2027-01-05", 10), 10), false);
+});
+
+test("curry pickups require exactly three distinct menu choices for each date", () => {
+  const lunchDates = lunchWeekdays("2027-01-04", 3);
+  const item = { trayId: "curry-3", size: "pack", quantity: 1, lunchDates };
+  const picks = ["Sambar", "Rasam", "Pappu / Kootu"];
+  const choices = Object.fromEntries(lunchDates.map(day => [day, picks]));
+  assert.equal(validateCart([item]), null);
+  for (const invalid of [[], picks.slice(0, 2), [...picks, "Vepudu / Poriyal"], ["Rasam", "Rasam", "Sambar"], ["Sambar", "Rasam", "Other"]]) {
+    assert.equal(validateCart([{ ...item, curryChoices: { ...choices, [lunchDates[1]]: invalid } }]), null);
+  }
+  assert.equal(validateCart([{ ...item, curryChoices: { ...choices, "2027-01-07": picks } }]), null);
+  assert.equal(validateCart([{ ...item, curryChoices: { [lunchDates[0]]: picks } }]), null);
+});
+
+test("signup sends both notices before payment, retries independently and prevents payment bypass", async t => {
+  const f = setup();
+  t.after(() => f.db.close());
+  const body = subscriptionBody(f);
+  const signup = () => handleCheckout(f.request(body, "/api/checkout/subscribe"), f.env, f.stripe);
+  const pay = () => handleCheckout(f.request(body), f.env, f.stripe);
+  assert.equal((await pay()).status, 409);
+  const send = f.env.SUBSCRIPTION_EMAIL.send;
+  f.env.SUBSCRIPTION_EMAIL.send = async message => {
+    if (message.to === subscriber.email) throw Error("Temporary failure");
+    return send(message);
+  };
+  assert.equal((await signup()).status, 503);
+  assert.equal((await pay()).status, 409);
+  f.env.SUBSCRIPTION_EMAIL.send = send;
+  assert.equal((await signup()).status, 200);
+  const result = await (await signup()).json();
+  assert.equal(result.subscribed, true);
+  assert.equal(result.subtotal, 6994);
+  assert.equal(result.url, undefined);
+  assert.equal(f.calls.length, 0);
+  assert.deepEqual(f.emails.map(mail => mail.to), [f.env.SUBSCRIPTION_EMAIL_TO, subscriber.email]);
+  assert.ok(f.emails[0].text.includes(subscriber.phone));
+  assert.match(f.emails[1].text, /Payment is pending/);
+  assert.equal((await pay()).status, 200);
+  assert.equal(f.calls.length, 1);
+  assert.equal(f.emails.length, 2);
 });

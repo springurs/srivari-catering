@@ -12,6 +12,8 @@ const sectionLinks = [
   { id: "home", label: "Home", icon: "home" },
   { id: "about", label: "About Us", icon: "people" },
   { id: "occasions", label: "Catering Packages", icon: "calendar" },
+  { id: "daily-lunch-plan", label: "Daily Lunch Plan", icon: "menu" },
+  { id: "curry-plans", label: "Curry Plans", icon: "menu" },
   { id: "signature-trays", label: "Signature Trays", icon: "lotus" },
   { id: "a-la-carte", label: "À La Carte Trays", icon: "menu" },
   { id: "ordering-partners", label: "Order via Partners", icon: "cart" },

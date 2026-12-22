@@ -40,7 +40,9 @@
     "SANDBOX_ALLOW_NO_TAX": "false",
     "REPORTS_ENABLED": "true",
     "REPORT_EMAIL_FROM": "reports@srivaricatering.com",
-    "REPORT_EMAIL_TO": "srivaripleasanton@gmail.com"
+    "REPORT_EMAIL_TO": "srivaripleasanton@gmail.com",
+    "SUBSCRIPTION_EMAIL_FROM": "reports@srivaricatering.com",
+    "SUBSCRIPTION_EMAIL_TO": "srivaripleasanton@gmail.com"
   },
   "d1_databases": [
     {
@@ -51,6 +53,15 @@
     }
   ],
   "send_email": [
+    {
+      "name": "SANDBOX_SUBSCRIPTION_EMAIL",
+      "allowed_sender_addresses": ["reports@srivaricatering.com"]
+    },
+    {
+      "name": "SUBSCRIPTION_EMAIL",
+      "remote": true,
+      "allowed_sender_addresses": ["reports@srivaricatering.com"]
+    },
     {
       "name": "DAILY_REPORT_EMAIL",
       "allowed_destination_addresses": ["srivaripleasanton@gmail.com"],

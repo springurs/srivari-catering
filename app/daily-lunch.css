@@ -1,0 +1,217 @@
+/* Burgundy, forest-green and antique-gold accents coordinated with the parchment. */
+.daily-lunch-section {
+  --lunch-ink: #3b2b1f;
+  --lunch-muted: #67503b;
+  --lunch-primary: #7b231f;
+  --lunch-green: #344d2b;
+  --lunch-surface: #fff9eb;
+  --lunch-line: #dfcba7;
+  --lunch-body: var(--font-geist-sans), Arial, sans-serif;
+  padding: 44px 28px;
+  scroll-margin-top: 24px;
+  background: transparent;
+  color: var(--lunch-ink);
+  font-family: var(--lunch-body);
+}
+.daily-lunch-section .eyebrow, .lunch-panel-kicker { color: var(--lunch-green); font: 750 11px/1.6 var(--lunch-body); letter-spacing: 1.3px; }
+.daily-lunch-section :is(a, button, input):focus-visible { outline: 3px solid #a36e23; outline-offset: 4px; }
+.lunch-overview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: hidden; border: 1px solid #b99158; border-radius: 24px; background: linear-gradient(#fff9eb30, #fff9eb30), url("/images/lunch-parchment-border-free.webp") center / 100% 100% no-repeat, var(--lunch-surface); box-shadow: 0 14px 40px #79512020; }
+.lunch-overview > .daily-lunch-heading { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; gap: 24px; padding: 34px; border-bottom: 1px solid var(--lunch-line); background: radial-gradient(ellipse at 20% 25%, #fff9e7b3, transparent 70%), linear-gradient(125deg, #fff7e344, #f5d69c18); }
+.lunch-banner-copy { min-width: 0; }
+.lunch-overview .daily-lunch-heading h2 { margin: 14px 0 18px; color: #572218; font: 750 clamp(33px, 3.3vw, 48px)/1.12 var(--lunch-body); letter-spacing: -1.6px; }
+.lunch-overview .daily-lunch-heading h2 > span { color: var(--lunch-primary); }
+.lunch-banner-copy > p:not(.eyebrow) { max-width: 500px; color: var(--lunch-muted); font-size: 15px; font-weight: 500; line-height: 1.75; }
+.lunch-banner-copy > p.lunch-subscription-heading { display: inline-block; margin-bottom: 12px; padding: 8px 12px; border: 1px solid #c5b28c; border-radius: 10px; background: #fff9eacc; color: var(--lunch-green); font-size: 14px; font-weight: 750; line-height: 1.5; }
+.lunch-banner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 24px; }
+.lunch-banner-actions > a { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 13px 18px; border: 1px solid #7b231f; border-radius: 12px; background: linear-gradient(120deg, #7b231f, #9a3827); color: #fff9ec; box-shadow: 0 5px 16px #8a4e2420; font-size: 14px; font-weight: 750; }
+.lunch-banner-actions > a:hover { background: #631b18; }
+.lunch-banner-actions svg { width: 17px; height: 17px; }
+.lunch-weekday-pill { display: inline-flex; align-items: center; gap: 7px; padding: 9px 12px; border: 1px solid #d7be93; border-radius: 24px; background: #fff9eabf; color: #3b512e; font-size: 12px; font-weight: 700; }
+.lunch-weekday-pill svg { width: 17px; height: 17px; }
+.lunch-hero-meals { position: relative; min-width: 0; height: 330px; }
+.lunch-hero-meals::before { content: ""; position: absolute; inset: 14px 12px 0; border-radius: 50%; background: radial-gradient(ellipse, #efd6a580, #fff4df33 70%, transparent 71%); }
+.lunch-hero-meals img { object-fit: contain; object-position: center; }
+.lunch-overview > .lunch-menu-grid { display: contents; }
+.lunch-overview :is(.lunch-combo, .lunch-rotation) { min-width: 0; padding: 26px; }
+.lunch-overview .lunch-rotation { border-left: 1px solid var(--lunch-line); }
+.lunch-overview .lunch-combo { display: flex; flex-direction: column; }
+.lunch-kitchen-art { position: relative; flex: 1; min-height: 190px; margin-top: 22px; opacity: .55; pointer-events: none; }
+.lunch-kitchen-art img { object-fit: contain; object-position: center bottom; }
+@media (max-width: 760px) { .lunch-kitchen-art { flex: none; height: 170px; min-height: 0; margin-top: 18px; } }
+.lunch-panel-kicker { margin-bottom: 10px; }
+.lunch-combo-heading h3 { color: #74281e; font: 750 27px/1.2 var(--lunch-body); letter-spacing: -.8px; }
+.lunch-combo-copy > p:not(.lunch-panel-kicker) { margin-top: 12px; color: var(--lunch-muted); font-size: 14px; font-weight: 500; line-height: 1.65; }
+.lunch-combo-copy ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin: 20px 0 0; padding: 0; list-style: none; }
+.lunch-combo-copy li { display: flex; align-items: flex-start; gap: 9px; min-width: 0; padding: 12px; border: 1px solid #ddc7a0; border-radius: 12px; background: #fff8e8d9; color: #45361f; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.lunch-combo-copy li svg { flex-shrink: 0; width: 18px; height: 20px; padding: 2px; color: var(--lunch-green); }
+.lunch-combo-copy li small { display: block; margin-top: 3px; color: #7f3622; font-size: 13px; font-weight: 750; }
+.lunch-rotation-heading { padding-bottom: 18px; }
+.lunch-menu-label { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: var(--lunch-green); font: 750 11px/1.5 var(--lunch-body); letter-spacing: 1px; }
+.lunch-menu-label > span:first-child { display: inline-flex; align-items: center; gap: 7px; }
+.lunch-menu-label svg { width: 16px; height: 16px; }
+.lunch-menu-label > span:last-child { padding: 5px 9px; border: 1px solid #c8ad79; border-radius: 20px; background: #f5e8c9; color: #425333; font-size: 10px; }
+.lunch-rotation .lunch-card-heading h3 { margin: 12px 0 10px; color: #74281e; font: 750 27px/1.2 var(--lunch-body); letter-spacing: -.8px; }
+.lunch-card-heading > p:last-child { color: var(--lunch-muted); font-size: 14px; font-weight: 500; line-height: 1.6; }
+.lunch-week { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.lunch-week li { display: flex; align-items: center; gap: 12px; padding: 13px; border: 1px solid #ddc7a0; border-radius: 12px; background: #fff8e8d9; }
+.lunch-week abbr { display: grid; place-items: center; flex: 0 0 42px; height: 42px; border-radius: 11px; background: #822c23; color: #fff3d4; font: 800 11px/1 var(--lunch-body); letter-spacing: .3px; text-decoration: none; }
+.lunch-week li > div { flex: 1; min-width: 0; }
+.lunch-week h4 { margin: 0 0 5px; color: #4c2b1e; font: 750 15px/1.4 var(--lunch-body); }
+.lunch-week li p { color: #615039; font-size: 14px; font-weight: 500; line-height: 1.55; }
+.lunch-week-calendar { gap: 12px; }
+.lunch-week-calendar li { align-items: center; gap: 14px; padding: 14px 13px; background: linear-gradient(110deg, #fffaf0eb, #fff4dcbf); }
+.lunch-week-calendar .lunch-day-visual { position: relative; flex: 0 0 86px; overflow: visible; border: 1px solid #c7a972; border-radius: 10px; background: #f7e8c8; box-shadow: 0 3px 7px #78532312; }
+.lunch-day-visual::before, .lunch-day-visual::after { content: ""; position: absolute; top: -5px; z-index: 1; width: 4px; height: 10px; border-radius: 3px; background: #9b793e; box-shadow: inset 1px 0 #e7d09e; }
+.lunch-day-visual::before { left: 17px; }
+.lunch-day-visual::after { right: 17px; }
+.lunch-week-calendar abbr { display: block; width: 100%; height: 23px; padding-top: 1px; border-radius: 9px 9px 0 0; background: #822c23; color: #fff3d4; font-size: 10px; line-height: 22px; letter-spacing: 1px; text-align: center; }
+.lunch-day-image { position: relative; width: 100%; height: 68px; }
+.lunch-day-image img { object-fit: contain; padding: 5px; }
+.lunch-week-calendar .lunch-day-copy { flex: 1; min-width: 0; }
+.lunch-day-name { display: block; margin-bottom: 4px; color: #425333; font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+@media (max-width: 380px) {
+  .lunch-week-calendar li { gap: 11px; padding: 13px 10px; }
+  .lunch-week-calendar .lunch-day-visual { flex-basis: 72px; }
+  .lunch-day-image { height: 61px; }
+}
+
+/* Clear price hierarchy and a contrasting featured plan. */
+.lunch-plan-options { container-type: inline-size; scroll-margin-top: 24px; margin-top: 28px; padding: 28px 22px 24px; border: 1px solid #c5a16d; border-radius: 24px; background: linear-gradient(#fff8e855, #fff8e855), url("/images/lunch-parchment-border-free.webp") center / 100% 100% no-repeat, #fff6e5; box-shadow: 0 14px 40px #7951201a; }
+.lunch-plans-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 26px; text-align: left; }
+.lunch-plans-heading .eyebrow { margin-bottom: 9px; }
+.lunch-plans-heading h3 { margin-bottom: 10px; color: #74281e; font: 750 clamp(28px, 2.7vw, 36px)/1.15 var(--lunch-body); letter-spacing: -1px; }
+.lunch-plans-heading > div > p:last-child { color: var(--lunch-muted); font-size: 14px; font-weight: 500; line-height: 1.65; }
+.lunch-plan-assurance { display: grid; grid-template-columns: 18px auto; align-items: center; gap: 5px 7px; flex-shrink: 0; padding: 12px 15px; border: 1px solid #d9c7a5; border-radius: 14px; background: #fffaf0b8; color: #405332; font-size: 12px; font-weight: 750; line-height: 1.5; }
+.lunch-plan-assurance svg { width: 17px; height: 17px; }
+.lunch-plan-assurance span { grid-column: 2; color: #6b5b43; font-size: 11px; font-weight: 500; }
+.lunch-plan-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; }
+.lunch-plan-card { position: relative; isolation: isolate; display: flex; flex-direction: column; min-width: 0; padding: 20px 18px 18px; border: 1px solid #d9c9ad; border-radius: 22px; background: linear-gradient(155deg, #fffef9, #fff8e9); box-shadow: 0 5px 16px #7951200b; transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease; }
+.lunch-plan-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; min-height: 29px; }
+.lunch-plan-meals { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border: 1px solid #e5d7bd; border-radius: 8px; background: #f6efdf; color: #506040; font: 750 11px/1.4 var(--lunch-body); }
+.lunch-plan-meals svg { width: 13px; height: 13px; }
+.lunch-plan-artwork { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; background: radial-gradient(ellipse at 100% 30%, #c7a35b66, transparent 68%); opacity: .24; mask-image: linear-gradient(90deg, transparent 12%, #0004 50%, #000 100%); pointer-events: none; }
+.lunch-plan-artwork::before { content: ""; position: absolute; width: 340px; height: 340px; top: -55px; right: -160px; border: 1px solid #ad8747; border-radius: 50%; box-shadow: 0 0 0 22px #c6ac7426, 0 0 0 48px #c6ac7417; }
+.lunch-plan-carrier { position: absolute; top: 64px; right: -40px; width: 205px; height: 290px; object-fit: contain; filter: sepia(.3); }
+.lunch-plan-carrier-front { transform: rotate(14deg); }
+.lunch-plan-carrier-back { top: 139px; right: 30px; transform: rotate(-13deg) scale(.8); opacity: .65; }
+.lunch-plan-carrier-middle { top: 109px; right: 2px; transform: rotate(-4deg) scale(.9); }
+.lunch-plan-artwork[data-carriers="three"] { background: radial-gradient(ellipse at 100% 45%, #c7a35b80, transparent 70%); }
+.lunch-plan-artwork[data-carriers="three"] .lunch-plan-carrier-back { top: 161px; right: 65px; transform: rotate(-18deg) scale(.7); }
+.lunch-plan-artwork[data-carriers="three"] .lunch-plan-carrier-front { top: 56px; right: -60px; transform: rotate(18deg); }
+.lunch-plan-artwork[data-carriers="one"] .lunch-plan-carrier-front { top: 73px; right: -36px; transform: rotate(-12deg); }
+.lunch-plan-card.is-featured .lunch-plan-artwork { opacity: .2; background: radial-gradient(ellipse at 100% 30%, #e8daa180, transparent 68%); }
+.lunch-plan-card.is-featured .lunch-plan-artwork::before { border-color: #cedcb6; box-shadow: 0 0 0 22px #cedcb626, 0 0 0 48px #cedcb617; }
+.lunch-plan-card h4 { min-height: 51px; margin: 20px 0 18px; color: #3b432e; font: 750 21px/1.25 var(--lunch-body); letter-spacing: -.6px; }
+.lunch-plan-price { color: #74281e; font: 800 clamp(32px, 3.1vw, 42px)/1.1 var(--lunch-body); letter-spacing: -1.6px; font-variant-numeric: tabular-nums; }
+.lunch-plan-price > span { display: block; margin-top: 9px; color: #6b5b43; font: 500 12px/1.5 var(--lunch-body); letter-spacing: 0; }
+.lunch-plan-price > span strong { color: #405332; font-size: 14px; font-weight: 800; }
+.lunch-plan-benefits { display: grid; gap: 11px; flex: 1; margin: 23px 0 19px; padding: 20px 0 0; border-top: 1px solid #e4d7bf; list-style: none; }
+.lunch-plan-benefits li { display: flex; align-items: flex-start; gap: 8px; color: #62553f; font-size: 12px; font-weight: 550; line-height: 1.6; }
+.lunch-plan-benefits svg { flex-shrink: 0; width: 15px; height: 18px; color: #64744f; }
+.lunch-plan-saving { min-height: 56px; padding: 10px 11px; border-radius: 10px; background: #eff0e2; color: #465832; font-size: 12px; font-weight: 650; line-height: 1.5; }
+.lunch-plan-saving strong { font-weight: 800; }
+.lunch-plan-saving span { display: block; margin-top: 2px; color: #64704f; font-size: 10px; font-weight: 500; }
+.lunch-plan-select { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 46px; margin-top: 20px; padding: 12px; border: 1px solid #7b231f; border-radius: 11px; background: linear-gradient(120deg, #7b231f, #9a3827); color: #fff9ec; font: 750 14px/1.4 var(--lunch-body); cursor: pointer; }
+.lunch-plan-select:hover { background: #641d19; }
+.lunch-plan-card > .lunch-plan-select { justify-content: space-between; min-height: 48px; margin-top: 16px; padding: 12px 14px; border-radius: 12px; }
+.lunch-plan-card > .lunch-plan-select svg { width: 18px; height: 18px; }
+.lunch-plan-select:focus-visible { outline: 3px solid #b78731; outline-offset: 4px; }
+.lunch-plan-card.is-featured { border-color: #345039; background: radial-gradient(ellipse at top right, #56734b66, transparent 70%), #29432e; box-shadow: 0 10px 28px #40512b2b; }
+.lunch-plan-card.is-featured :is(h4, .lunch-plan-price) { color: #fff5d7; }
+.lunch-plan-card.is-featured :is(.lunch-plan-price > span, .lunch-plan-benefits li) { color: #e3e6d3; }
+.lunch-plan-card.is-featured .lunch-plan-price strong { color: #fff2cf; }
+.lunch-plan-card.is-featured .lunch-plan-benefits { border-color: #ffffff26; }
+.lunch-plan-card.is-featured .lunch-plan-benefits svg { color: #bdcda3; }
+.lunch-plan-card.is-featured .lunch-plan-meals { border-color: #ffffff26; background: #ffffff0e; color: #edf1dd; }
+.lunch-plan-card.is-featured .lunch-plan-saving { background: #ffffff0e; color: #f5dfaf; }
+.lunch-plan-card.is-featured .lunch-plan-saving span { color: #d4dec6; }
+.lunch-plan-card.is-featured .lunch-plan-select { border-color: #efd49b; background: #efd49b; color: #6d2c20; }
+.lunch-plan-card.is-featured .lunch-plan-select:hover { background: #ffe8b4; }
+.lunch-plan-ribbon { padding: 5px 7px; border-radius: 7px; background: #efd49b; color: #59331f; font: 800 9px/1.5 var(--lunch-body); }
+.lunch-plans-footnote { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 20px; color: #64543e; font-size: 11px; font-weight: 600; line-height: 1.6; }
+.lunch-plans-footnote svg { width: 15px; height: 15px; }
+.lunch-plans-footnote span { margin-left: auto; font-weight: 500; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .lunch-plan-card:hover { transform: translateY(-4px); border-color: #b69b6b; box-shadow: 0 12px 25px #7951201a; } }
+@media (prefers-reduced-motion: reduce) { .lunch-plan-card { transition: none; } }
+.lunch-cart-notice { margin-top: 18px; color: #465733; font-size: 14px; font-weight: 700; }
+.lunch-cart-notice:empty { display: none; }
+@container (max-width: 880px) { .lunch-plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; } }
+@container (max-width: 700px) { .lunch-plans-heading { align-items: flex-start; flex-direction: column; gap: 14px; } .lunch-plan-assurance { display: flex; flex-wrap: wrap; } .lunch-plan-assurance span::before { content: "· "; } .lunch-plans-footnote span { flex-basis: 100%; margin-left: 21px; } }
+@container (max-width: 460px) { .lunch-plan-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; } .lunch-plan-card h4 { min-height: 0; margin: 14px 0 16px; } .lunch-plan-price { font-size: 38px; } .lunch-plan-benefits { gap: 8px; margin-top: 18px; padding-top: 16px; } }
+
+.lunch-plan-dialog { position: fixed; inset: 0; width: min(560px, calc(100% - 28px)); max-height: calc(100dvh - 36px); margin: auto; padding: 24px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid #c9ad7b; border-radius: 20px; background: #fff9ed; color: var(--lunch-ink); font-family: var(--lunch-body); box-shadow: 0 24px 80px #3b261466; }
+.lunch-plan-dialog::backdrop { background: #2a2017b8; backdrop-filter: blur(5px); }
+.lunch-dialog-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #deccaa; }
+.lunch-dialog-heading h3 { margin-top: 7px; color: #74281e; font: 750 27px/1.2 var(--lunch-body); letter-spacing: -.7px; }
+.lunch-dialog-close { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; min-height: 44px; padding: 8px; border: 1px solid #d4bb8d; border-radius: 10px; background: #f5e8ce; color: #5f472e; font-family: inherit; font-weight: 700; cursor: pointer; }
+.lunch-dialog-close svg { width: 17px; height: 17px; }
+.lunch-plan-dialog > p { margin-top: 16px; color: #67503b; font-size: 13px; font-weight: 500; line-height: 1.6; }
+.lunch-addon-options { display: grid; gap: 9px; min-width: 0; padding: 0; margin: 18px 0; border: 0; }
+.lunch-addon-option { display: flex; align-items: center; gap: 12px; padding: 13px; border: 1px solid #d8c199; border-radius: 11px; background: #fff9ec; cursor: pointer; }
+.lunch-addon-option:has(input:checked) { border-color: #70844f; background: #f0edd5; box-shadow: inset 3px 0 #6f7e42; }
+.lunch-addon-option input { flex-shrink: 0; width: 20px; height: 20px; accent-color: var(--lunch-green); }
+.lunch-addon-option > span { flex: 1; min-width: 0; }
+.lunch-addon-option strong { color: #3d4629; font-size: 14px; font-weight: 750; }
+.lunch-addon-option small { display: block; margin-top: 4px; color: #67583f; font-size: 12px; font-weight: 500; }
+.lunch-addon-option > strong { white-space: nowrap; }
+.lunch-dialog-summary { padding: 16px; border: 1px solid #d4b780; border-radius: 12px; background: #f5e5bf; }
+.lunch-dialog-summary p { display: flex; justify-content: space-between; gap: 12px; color: #513e28; font-size: 14px; font-weight: 600; }
+.lunch-dialog-summary p + p { margin-top: 10px; }
+.lunch-dialog-summary .lunch-dialog-total { margin-top: 13px; padding-top: 12px; border-top: 1px solid #c6a568; color: #7a231e; font-size: 19px; font-weight: 800; }
+.lunch-dialog-add svg { width: 20px; height: 20px; }
+.lunch-plan-select:disabled { border-color: #d9ceb9; background: #ede6d5; color: #817461; cursor: not-allowed; }
+.lunch-date-selection { margin-top: 20px; padding-bottom: 20px; border-bottom: 1px solid #deccaa; }
+.lunch-date-selection h4, .lunch-extras-subtitle { color: #3f4d2c; font: 750 21px/1.25 var(--lunch-body); letter-spacing: -.4px; }
+.lunch-extras-subtitle { margin-top: 22px; }
+.lunch-date-selection > p { margin-top: 10px; color: #67503b; font-size: 13px; font-weight: 500; line-height: 1.6; }
+.lunch-calendar-week { margin-top: 16px; }
+.lunch-calendar-week > p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; color: #4d412d; font-size: 12px; }
+.lunch-calendar-week > p > span { color: #6c5b44; }
+.lunch-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
+.lunch-calendar-grid > span { padding-bottom: 4px; color: #6a583e; font: 700 11px/1.5 var(--lunch-body); text-align: center; }
+.lunch-calendar-grid button { min-width: 0; min-height: 44px; padding: 5px; border: 1px solid #ceb78c; border-radius: 8px; background: #fff9ec; color: #513e28; font-family: inherit; font-weight: 750; cursor: pointer; }
+.lunch-calendar-grid button[aria-current="date"] { outline: 1px solid #a17935; outline-offset: 1px; }
+.lunch-calendar-grid button[aria-pressed="true"] { border-color: #7c2420; background: #7c2420; color: #fff9ec; }
+.lunch-calendar-grid button:disabled { border-color: #ddd1bc; background: #eee7d7; color: #8e8271; cursor: not-allowed; }
+.lunch-date-selection .lunch-selected-dates { padding: 10px 12px; border-left: 3px solid #b18a44; border-radius: 8px; background: #f1e5c7; color: #48502b; font-weight: 600; }
+.lunch-enquiry { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 22px; margin-top: 28px; padding: 26px; border: 1px solid #809065; border-radius: 20px; background: linear-gradient(115deg, #243d25, #3c5731); color: #fff6df; box-shadow: 0 10px 28px #5f3c1720; }
+.lunch-enquiry h3 { margin-bottom: 10px; color: #fff2cf; font: 750 27px/1.2 var(--lunch-body); letter-spacing: -.6px; }
+.lunch-enquiry p { color: #fff3d9; font-size: 14px; font-weight: 500; line-height: 1.6; }
+.lunch-enquiry-actions { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.lunch-enquiry-button { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 12px 18px; border: 1px solid #d5b579; border-radius: 11px; background: #f0d49b; color: #5c2b1e; font-size: 14px; font-weight: 750; }
+.lunch-enquiry-button:hover { background: #ffe7b1; }
+.lunch-enquiry-actions > a:last-child { display: inline-flex; align-items: center; min-height: 32px; color: #fff0c9; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  .daily-lunch-section { padding: 32px 18px; }
+  .lunch-overview { position: relative; grid-template-columns: minmax(0, 1fr); background-size: auto, cover, auto; }
+  .lunch-overview > .daily-lunch-heading { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 24px 20px 18px; }
+  .lunch-overview .daily-lunch-heading h2 { font-size: clamp(30px, 6.5vw, 40px); letter-spacing: -1px; }
+  .lunch-banner-copy > p:not(.eyebrow) { font-size: 14px; }
+  .lunch-hero-meals { height: auto; aspect-ratio: 1.5; }
+  .lunch-overview :is(.lunch-combo, .lunch-rotation) { padding: 22px 20px; }
+  .lunch-overview .lunch-rotation { border-left: 0; border-top: 1px solid var(--lunch-line); }
+  .lunch-combo-heading h3 { font-size: 25px; }
+  .lunch-plan-options { padding: 24px 12px 16px; background-size: auto, cover, auto; }
+  .lunch-enquiry { padding: 22px 20px; }
+  .lunch-enquiry-actions { width: 100%; align-items: stretch; text-align: center; }
+  .lunch-enquiry-actions > a:last-child { justify-content: center; }
+}
+@media (max-width: 420px) {
+  .lunch-plan-dialog { padding: 18px; }
+  .lunch-dialog-heading h3 { font-size: 25px; }
+  .lunch-dialog-close span { display: none; }
+  .lunch-addon-option { gap: 8px; padding: 11px 9px; }
+}
+@media (max-width: 380px) {
+  .lunch-combo-copy ul { grid-template-columns: minmax(0, 1fr); }
+  .lunch-overview :is(.lunch-combo, .lunch-rotation) { padding: 20px 16px; }
+}
+
+.curry-plans > header { text-align: center; margin-bottom: 28px; line-height: 1.65; }
+.curry-plans h2 { font: 700 clamp(30px, 4vw, 50px)/1.12 Georgia, serif; color: #74281e; margin: 12px 0; }
+.curry-plans .lunch-plan-card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; font-size: 14px; }
+.curry-plans h3 { font: 700 24px/1.15 Georgia, serif; }
+.curry-plans .lunch-plan-price { margin-top: auto; padding-top: 12px; }
+.curry-plans { container-type: inline-size; background: #fff9eb url("/images/lunch-parchment-backdrop.webp") center / cover; border-radius: 24px; margin: 24px 0; }
+.curry-plans .lunch-plan-card.is-featured { color: #fff9eb; }
+.curry-menu { max-width: 680px; margin: 12px auto 0; color: #405b36; font-size: 14px; }
