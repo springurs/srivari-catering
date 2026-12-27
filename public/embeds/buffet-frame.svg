@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" fill="none">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#95500a"/><stop offset=".28" stop-color="#edb844"/>
+      <stop offset=".5" stop-color="#fff0a2"/><stop offset=".72" stop-color="#d18a19"/><stop offset="1" stop-color="#894709"/>
+    </linearGradient>
+    <g id="corner">
+      <path d="M44 6H29Q21 6 20 12Q19 20 12 20Q6 21 6 29V44" stroke="#ac6b13" stroke-width="1.2"/>
+      <path d="M7 39Q13 32 12 27Q11 23 9 26Q8 29 14 28Q20 27 21 21Q27 20 28 14Q29 8 26 9Q23 11 27 12Q32 13 39 7" stroke="#c48824" stroke-width="1.2"/>
+      <path d="M8 8Q19 8 17 17Q8 19 8 8M23 22L28 28L22 23Z" fill="url(#gold)" stroke="#b67719" stroke-width=".7"/>
+      <path d="M19 15L20.5 18.5L24 20L20.5 21.5L19 25L17.5 21.5L14 20L17.5 18.5Z" fill="#b32736"/>
+    </g>
+  </defs>
+  <rect x="1.8" y="1.8" width="116.4" height="116.4" rx="20" stroke="url(#gold)" stroke-width="3.6"/>
+  <rect x="4" y="4" width="112" height="112" rx="18" stroke="#fff3bd"/>
+  <path d="M44 6H76M44 114H76M6 44V76M114 44V76" stroke="#ac6b13" stroke-width="1.2"/>
+  <use href="#corner"/><use href="#corner" transform="rotate(90 60 60)"/><use href="#corner" transform="rotate(180 60 60)"/><use href="#corner" transform="rotate(270 60 60)"/>
+</svg>

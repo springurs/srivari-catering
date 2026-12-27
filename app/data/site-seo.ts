@@ -1,3 +1,4 @@
+import { services } from "./services";
 import type { Metadata } from "next";
 import { cateringFaqs } from "./catering-faq";
 
@@ -15,7 +16,7 @@ export const contactDescription = "Request a vegetarian catering quote for weddi
 export const faqTitle = "Catering FAQs: Menus, Trays & ezCater | Srivari Pleasanton";
 export const faqDescription = "Answers about Srivari vegetarian catering in Pleasanton: guest minimums, tray sizes, Jain requests, live dosa and ordering on ezCater.";
 
-export const indexedPaths = ["/", "/contact", "/faq"] as const;
+export const indexedPaths = ["/", "/contact", "/faq", ...services.map(service => `/${service.slug}` as const)] as const;
 export type SitePath = typeof indexedPaths[number];
 
 export function pageMetadata(title: string, description: string, path: SitePath): Metadata {
@@ -61,8 +62,8 @@ export function pageStructuredData(title: string, description: string, path: Sit
         },
         servesCuisine: ["Indian Vegetarian", "South Indian", "Andhra", "Tamil", "North Indian"],
         hasMenu: [
-          { "@type": "Menu", name: "Vegetarian catering packages", url: `${siteUrl}/#occasions` },
-          { "@type": "Menu", name: "À La Carte Catering Trays", url: `${siteUrl}/#a-la-carte` },
+          { "@type": "Menu", name: "Vegetarian catering packages", url: `${siteUrl}/vegetarian-catering-pleasanton` },
+          { "@type": "Menu", name: "À La Carte Catering Trays", url: `${siteUrl}/a-la-carte-catering-trays` },
           "https://www.srivaripleasanton.com/#menu",
         ],
         sameAs: ["https://www.srivaripleasanton.com/", "https://www.ezcater.com/catering/srivari-3"],
@@ -109,13 +110,13 @@ export function pageStructuredData(title: string, description: string, path: Sit
         serviceType: ["Wedding catering", "Corporate catering", "Traditional vegetarian meals", "Live dosa catering", "À la carte catering trays"],
         provider: { "@id": `${siteUrl}/#business` },
         areaServed: { "@type": "City", name: "Pleasanton" },
-        url: `${siteUrl}/#occasions`,
+        url: `${siteUrl}/vegetarian-catering-pleasanton`,
       }] : [{
         "@type": "BreadcrumbList",
         "@id": `${url}#breadcrumbs`,
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
-          { "@type": "ListItem", position: 2, name: path === "/faq" ? "Catering FAQs" : "Contact Us", item: url },
+          { "@type": "ListItem", position: 2, name: path === "/faq" ? "Catering FAQs" : path === "/contact" ? "Contact Us" : title.split(" | ")[0], item: url },
         ],
       }]),
     ],

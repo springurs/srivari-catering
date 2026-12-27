@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { dailyLunch } from "../data/daily-lunch";
 import { Icon } from "./catering-icons";
-import { DailyLunchPlans } from "./daily-lunch-plans";
+import { DailyLunchPlans, DailyLunchPlansContent } from "./daily-lunch-plans";
 
 export function DailyLunchSection() {
   return (
@@ -54,7 +54,7 @@ export function DailyLunchSection() {
 
       </div>
 
-      <Suspense fallback={<p>Loading lunch plans…</p>}><DailyLunchPlans /></Suspense>
+      <Suspense fallback={<DailyLunchPlansContent />}><DailyLunchPlans /></Suspense>
 
       <div className="lunch-enquiry"><div><h3>A better lunch break starts here.</h3><p>Ask our team about today’s menu and starting your lunch plan.</p></div><div className="lunch-enquiry-actions"><Link className="lunch-enquiry-button" href="/contact">Ask about lunch plans</Link><a href="tel:+14088930438">Call (408) 893-0438</a></div></div>
     </section>

@@ -8,6 +8,7 @@
   script.dataset.srivariMounted = "true";
 
   const campaigns = {
+    "new-year": { defaultTheme: "dark", path: "/", hash: "occasions" },
     diwali: {
       defaultTheme: "light",
       label: "SRIVARI · PURE INDIAN VEGETARIAN",
@@ -48,7 +49,7 @@
     },
   };
   // Retain the installed Diwali tag for the current holiday catering offer.
-  const requestedCampaign = script.dataset.campaign;
+  const requestedCampaign = script.dataset.campaign === "christmas" ? "new-year" : script.dataset.campaign;
   const campaignName = Object.hasOwn(campaigns, requestedCampaign || "") ? requestedCampaign : "catering";
   const campaign = campaigns[campaignName];
   const isEzCater = script.dataset.destination === "ezcater";
@@ -72,7 +73,7 @@
   const shadow = host.attachShadow({ mode: "open" });
   const stylesheet = document.createElement("link");
   stylesheet.rel = "stylesheet";
-  stylesheet.href = new URL("srivari-catering.css?v=holiday-gentle-snow-42", script.src).href;
+  stylesheet.href = new URL("srivari-catering.css?v=new-year-2027", script.src).href;
   shadow.append(stylesheet);
 
   const element = (tag, className, text) => {
@@ -81,6 +82,23 @@
     if (text) node.textContent = text;
     return node;
   };
+  if (campaignName === "new-year") {
+    const banner = element("section", "year-banner");
+    banner.setAttribute("aria-label", "Srivari New Year catering");
+    const copy = element("div", "year-copy");
+    copy.append(element("strong", "", "SRIVARI · PLEASANTON"),
+      element("h2", "", "Happy New Year!"),
+      element("p", "", "Celebrate with Indian vegetarian catering from Srivari."));
+    const action = element("a", "year-action", isEzCater ? "Order on ezCater" : "Explore catering");
+    action.href = destination.href;
+    action.target = "_blank";
+    action.rel = "noopener noreferrer";
+    banner.append(element("span", "year-number", "2027"), copy, action);
+    shadow.append(banner);
+    if (container === script.parentElement) container.insertBefore(host, script);
+    else container.append(host);
+    return;
+  }
   if (campaignName === "diwali") {
     host.dataset.theme = "light";
     const banner = element("section", "online-banner");
@@ -104,30 +122,8 @@
     cta.append(element("span", "sr-only", " (opens in a new tab)"));
     const call = element("a", "online-call", "Call (408) 893-0438");
     call.href = "tel:+14088930438";
-    const snow = element("div", "online-snow");
-    snow.setAttribute("aria-hidden", "true");
-    for (let index = 0; index < 18; index += 1) {
-      const track = element("span", "online-snow-track");
-      track.style.left = `${(index * 37 + 5) % 97}%`;
-      track.style.setProperty("--fall-duration", `${8 + index % 7}s`);
-      track.style.setProperty("--fall-delay", `${-(index * 5 % 17)}s`);
-      track.append(element("span", index % 5 === 0 ? "online-flake is-crystal" : "online-flake", index % 5 === 0 ? "❄" : ""));
-      snow.append(track);
-    }
-    const snowToggle = element("button", "online-snow-toggle", "❄");
-    snowToggle.type = "button";
-    snowToggle.setAttribute("aria-label", "Snowfall");
-    snowToggle.setAttribute("aria-pressed", "true");
-    snowToggle.title = "Pause snowfall";
-    snowToggle.addEventListener("click", () => {
-      snow.hidden = !snow.hidden;
-      snowToggle.setAttribute("aria-pressed", String(!snow.hidden));
-      snowToggle.title = snow.hidden ? "Resume snowfall" : "Pause snowfall";
-    });
-    const secondaryActions = element("div", "online-secondary-actions");
-    secondaryActions.append(call, snowToggle);
-    actions.append(cta, secondaryActions);
-    banner.append(badge, copy, actions, snow);
+    actions.append(cta, call);
+    banner.append(badge, copy, actions);
     shadow.append(banner);
     if (container === script.parentElement) container.insertBefore(host, script);
     else container.append(host);

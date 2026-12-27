@@ -17,15 +17,18 @@
   const initialWidth = Number(initial.get("width"));
   if (initial.has("width") && Number.isFinite(initialWidth)) width.value = String(Math.max(160, Math.min(1440, initialWidth)));
   function render() {
+    const newYear = campaign.value === "new-year";
+    theme.options[0].textContent = newYear ? "Midnight & gold" : "Dark";
+    if (newYear) theme.value = "dark";
     const harvestCampaign = ["diwali", "thanksgiving"].includes(campaign.value);
     if (harvestCampaign) theme.value = "light";
-    theme.disabled = harvestCampaign;
+    theme.disabled = newYear || harvestCampaign;
     preview.style.width = `${width.value}px`;
     document.getElementById("width-label").textContent = `${width.value} px`;
     preview.replaceChildren();
     const script = document.createElement("script");
     script.async = true;
-    script.src = new URL("srivari-catering.js?v=holiday-gentle-snow-42", location.href).href;
+    script.src = new URL("srivari-catering.js?v=new-year-2027", location.href).href;
     script.dataset.campaign = campaign.value;
     script.dataset.theme = theme.value;
     script.dataset.destination = destination.value;

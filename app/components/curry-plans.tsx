@@ -9,6 +9,10 @@ import { Icon } from "./catering-icons";
 
 export function CurryPlans() {
   const sandbox = useLocalSandboxFlag();
+  return <CurryPlansContent sandbox={sandbox} />;
+}
+
+export function CurryPlansContent({ sandbox = false }: { sandbox?: boolean }) {
   return <section className="daily-lunch-section curry-plans" id="curry-plans" aria-labelledby="curry-title">
     <header>
       <p className="eyebrow">Authentic Telugu &amp; Tamil Homestyle Cooking</p>

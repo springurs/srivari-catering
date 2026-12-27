@@ -298,22 +298,16 @@ a:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
   .online-actions { padding-inline: 12px; }
 }
 
-/* Subtle holiday snowfall is confined to the banner and never intercepts clicks. */
 .online-banner { position: relative; isolation: isolate; }
-.online-secondary-actions { display: flex; align-items: center; justify-content: center; gap: 9px; flex-wrap: wrap; }
-.online-snow { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; user-select: none; }
-.online-snow[hidden] { display: none; }
-.online-snow .online-snow-track { position: absolute; top: 0; height: 100%; width: 1px; opacity: 0; animation: online-holiday-snow var(--fall-duration) var(--fall-delay) linear infinite; }
-.online-flake { position: absolute; top: 50%; width: 4px; height: 4px; border-radius: 50%; background: #fff; box-shadow: 0 0 3px #7a655266; }
-.online-flake.is-crystal { width: auto; height: auto; background: transparent; box-shadow: none; color: #fff; font-size: 11px; text-shadow: 0 1px 2px #7a655266; }
-.online-snow-toggle { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; padding: 0; border: 1px solid #c9973b66; border-radius: 50%; background: #fff8eb; color: #765321; font: 15px/1 Arial, sans-serif; cursor: pointer; }
-.online-snow-toggle[aria-pressed="false"] { background: transparent; color: #7a6552; }
-.online-snow-toggle:focus-visible { outline: 3px solid #c9973b; outline-offset: 3px; }
-@keyframes online-holiday-snow {
-  0% { transform: translate3d(0, -60%, 0); opacity: 0; }
-  12%, 85% { opacity: .65; }
-  100% { transform: translate3d(12px, 60%, 0); opacity: 0; }
+
+.year-banner { display:flex; align-items:center; justify-content:space-around; gap:20px; min-height:159px; padding:24px 4%; border:3px double #f0c179; border-radius:20px; background:linear-gradient(90deg,#1d12345c,#201236f7 36% 66%,#20123670),url("new-year.svg") center/480px auto,#211235; color:#fffae9; text-align:center; }
+.year-number { color:#ffda85; font:italic bold clamp(52px,8cqw,105px)/1 Georgia,serif; letter-spacing:-.05em; text-shadow:0 4px 18px #100623; }
+.year-copy strong { font:700 10px/1.4 Arial,sans-serif; letter-spacing:2px; color:#ffe2aa; }
+.year-copy h2 { margin:5px 0; font:italic clamp(28px,3.4cqw,48px)/1.1 Georgia,serif; }
+.year-copy p { margin:0; font:14px/1.5 Arial,sans-serif; }
+.year-action { padding:14px 20px; border-radius:32px; background:linear-gradient(120deg,#ffeab1,#f2bc63); color:#2a1741; font:700 14px/1.35 Arial,sans-serif; text-decoration:none; }
+.year-action:hover { background:#fff0c7; }
+@container srivari-placement (max-width:740px) {
+  .year-banner { flex-direction:column; gap:14px; background:linear-gradient(#23143a50,#23143aed 52%,#23143abe),url("new-year.svg") center top/400px auto,#211235; }
+  .year-action { padding-inline:12px; }
 }
-@container srivari-placement (max-width: 250px) { .online-snow-track:nth-child(even) { display: none; } }
-@media (prefers-reduced-motion: reduce) { .online-snow, .online-snow-toggle { display: none; } .online-snow .online-snow-track { animation: none; } }
-@media print { .online-snow, .online-snow-toggle { display: none; } }

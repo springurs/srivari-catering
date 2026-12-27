@@ -9,6 +9,10 @@ import { withSandboxFlag } from "../data/local-checkout-mode";
 
 export function DailyLunchPlans() {
   const sandbox = useLocalSandboxFlag();
+  return <DailyLunchPlansContent sandbox={sandbox} />;
+}
+
+export function DailyLunchPlansContent({ sandbox = false }: { sandbox?: boolean }) {
   return <div id="lunch-plan-options" className="lunch-plan-options">
       <div className="lunch-plans-heading"><div><p className="eyebrow">YOUR LUNCH, SORTED</p><h3>A plan for your kind of week.</h3><p>Subscriptions begin January 4, 2027. Find your weekday routine.</p></div><p className="lunch-plan-assurance"><Icon name="check" /> One prepaid purchase<span>No automatic renewal</span></p></div>
       <div className="lunch-plan-grid">{dailyLunch.plans.map((plan) => {

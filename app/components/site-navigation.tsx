@@ -6,7 +6,7 @@ import { Icon } from "./catering-icons";
 import { useLocalSandboxFlag } from "../lib/local-checkout-mode";
 import { withSandboxFlag } from "../data/local-checkout-mode";
 
-export type SitePage = "home" | "contact" | "faq" | "checkout";
+export type SitePage = "home" | "contact" | "faq" | "checkout" | "service";
 
 const sectionLinks = [
   { id: "home", label: "Home", icon: "home" },

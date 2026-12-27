@@ -1,0 +1,44 @@
+.new-year {
+  --cream:#fffbf4; --green:#281b45; --ink:#302642; --gold:#93621e;
+  --night:linear-gradient(110deg,#120f2d,#382055 55%,#201538);
+  --champagne:linear-gradient(110deg,#ffedb4,#f2be66);
+  --celebration:url("/embeds/new-year.svg");
+}
+.year-greeting {
+  display:flex; align-items:center; justify-content:center; gap:14px; min-height:64px; padding:8px;
+  background:linear-gradient(90deg,transparent,#1d1138 36% 64%,transparent),var(--celebration) center 47% / 430px auto repeat-x,var(--night);
+  border-bottom:1px solid #cd9e54; color:#fff2d5; font:italic 24px Georgia,serif;
+}
+.year-greeting strong { color:#ffda89; font:600 30px Georgia,serif; letter-spacing:2px; }
+.year-greeting span { color:#ffd57b; font-size:18px; }
+.new-year .page-shell { background:#fffbf4; }
+.new-year .sidebar { background:linear-gradient(#fffbf4 67%,#fff8ebc9),var(--celebration) bottom left/420px auto no-repeat; border-right:1px solid #ead8bc; }
+.new-year .side-nav :is(a:hover,.nav-active) { background:#2b1946; color:#ffdf97; }
+.new-year .side-nav .nav-active svg { color:inherit; }
+.new-year .hero::after { background:linear-gradient(95deg,#130d2afb 0%,#251137e8 30%,#21113575 57%,#11091b12 85%); }
+.new-year .hero::before { content:""; position:absolute; z-index:1; inset:0; pointer-events:none; background:var(--celebration) right -25px top -22px/560px auto no-repeat,var(--celebration) left -64px bottom -95px/420px auto no-repeat; mask-image:linear-gradient(160deg,black,transparent 55%,#0009); }
+.new-year .hero .eyebrow { color:#ffe2a0; letter-spacing:2px; }
+.new-year .hero h1 { color:#fff9ed; line-height:1.04; }
+.new-year .hero h1 span { color:#ffdb8a; font-style:italic; }
+.new-year .hero .hero-packages-link,.new-year .service-action { background:var(--champagne); color:#261431; }
+.new-year .hero .hero-order-link { color:#fff4d5; border-color:#e0b871; background:#25163be8; }
+.new-year .hero-actions a:hover { box-shadow:0 0 0 3px #ffdb8a88; }
+.new-year :is(.occasion-section,.about-section,.contact-section,.faq-page,.checkout-section,.subscription-page,.signature-section,.a-la-carte-section,.lunch-overview,.lunch-plan-options,.curry-plans) {
+  background:linear-gradient(105deg,#fffbf4e8,#fffaf2f7 46%,#f7f0ffe0),var(--celebration) top right/485px auto repeat,#fffbf4;
+}
+.new-year :is(.lunch-enquiry,.service-intro header,.lunch-plan-card.is-featured,.site-footer) {
+  background:linear-gradient(115deg,#170e30fa,#331d52df),var(--celebration) right center/480px auto repeat,#27193d;
+}
+.new-year .site-footer { border-top:2px solid #ddb568; }
+.new-year .footer-bottom { color:#e2d5ed; }
+.new-year :is(.lunch-plans-heading h3,.subscription-heading h1,.service-details h2,.curry-plans h2,.lunch-overview .daily-lunch-heading h2) { color:#35204e; }
+.new-year .subscription-summary button:first-of-type,.new-year .lunch-plan-card:not(.is-featured) .lunch-plan-select { background:#40225f; border-color:#40225f; color:#fff6e5; }
+.new-year .subscription-summary button:disabled { background:#e5dfee; color:#635b70; border-color:#d8cfe3; }
+@media(max-width:760px) {
+  .year-greeting { min-height:48px; gap:8px; font-size:19px; background-size:100%,280px auto,100%; }
+  .year-greeting strong { font-size:23px; }
+  .new-year .hero::after { background:linear-gradient(105deg,#160e30f5,#210f32b8 70%,#13092459); }
+  .new-year .hero::before { background-size:300px auto,280px auto; opacity:.48; }
+  .new-year .hero .eyebrow { letter-spacing:1px; }
+  .new-year .hero h1 { font-size:clamp(36px,9vw,56px); }
+}

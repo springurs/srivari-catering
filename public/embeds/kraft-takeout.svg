@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 296">
+  <defs>
+    <linearGradient id="face" x2=".85" y2="1"><stop stop-color="#edbc85"/><stop offset=".58" stop-color="#d69a62"/><stop offset="1" stop-color="#bf7842"/></linearGradient>
+    <linearGradient id="side"><stop stop-color="#d6975b"/><stop offset="1" stop-color="#af6838"/></linearGradient>
+    <linearGradient id="lid" x2=".3" y2="1"><stop stop-color="#ae622d"/><stop offset=".4" stop-color="#e7b17a"/><stop offset="1" stop-color="#ffdaa6"/></linearGradient>
+    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <path id="outline" fill-rule="evenodd" d="M2 99 53 46 56 35 65 34 95 7 179 1 201 26 218 25 218 47 277 117 273 264 46 295 2 239ZM94 30Q94 24 101 23L166 19Q173 19 173 26L173 43 94 49Z"/>
+  </defs>
+  <use href="#outline" fill="url(#face)"/>
+  <path d="M2 99 95 7 47 139 46 295 2 239Z" fill="url(#side)"/>
+  <path d="M2 99 95 7 47 139Z" fill="#e2aa70"/>
+  <path d="M54 61 55 36Q56 33 66 34L67 49Z" fill="#b9763d"/>
+  <path d="M179 1 277 117 241 101 193 53Z" fill="#a65925"/>
+  <path d="M46 139 81 59 191 51 277 117Z" fill="url(#lid)"/>
+  <path d="M46 139 277 117M46 139 46 293" fill="none" stroke="#ffdbab" stroke-width="1.6"/>
+  <path d="M95 7 81 59M179 1 191 51" fill="none" stroke="#955226" stroke-opacity=".45" stroke-width="2"/>
+  <use href="#outline" filter="url(#paper)" opacity=".19"/>
+  <g transform="matrix(1 -.112 0 1 70 164)" text-anchor="middle" font-family="Arial,sans-serif">
+    <rect width="182" height="101" rx="12" fill="#8c431f" opacity=".28" y="3"/>
+    <rect width="182" height="101" rx="12" fill="#fffae6"/>
+    <rect x="4" y="4" width="174" height="93" rx="9" fill="none" stroke="#d3a153" stroke-width="1.5"/>
+    <text x="91" y="25" font-size="13" letter-spacing="2" font-weight="bold" fill="#00533f">✦ SRIVARI ✦</text>
+    <text x="91" y="57" font-size="28" font-weight="900" letter-spacing="-1" fill="#b80534">TAKE OUTS</text>
+    <text x="91" y="82" font-size="18" font-weight="bold" fill="#00533f">Special lunch</text>
+  </g>
+</svg>
