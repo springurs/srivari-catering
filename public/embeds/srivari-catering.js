@@ -8,6 +8,7 @@
   script.dataset.srivariMounted = "true";
 
   const campaigns = {
+    "promotions": { defaultTheme: "dark", path: "/daily-lunch-subscriptions", hash: "" },
     "new-year": { defaultTheme: "dark", path: "/", hash: "occasions" },
     diwali: {
       defaultTheme: "light",
@@ -49,10 +50,12 @@
     },
   };
   // Retain the installed Diwali tag for the current holiday catering offer.
-  const requestedCampaign = script.dataset.campaign === "christmas" ? "new-year" : script.dataset.campaign;
+  const requestedCampaign = script.dataset.campaign === "daily-lunch" ? "promotions"
+    : script.dataset.campaign === "christmas" ? "new-year" : script.dataset.campaign;
   const campaignName = Object.hasOwn(campaigns, requestedCampaign || "") ? requestedCampaign : "catering";
   const campaign = campaigns[campaignName];
-  const isEzCater = script.dataset.destination === "ezcater";
+  const lunch = campaignName === "promotions";
+  const isEzCater = !lunch && script.dataset.destination === "ezcater";
   const source = /^[a-z0-9.-]{1,80}$/i.test(script.dataset.source || "") ? script.dataset.source.toLowerCase() : location.hostname;
   const placement = /^[a-z0-9_-]{1,60}$/i.test(script.dataset.placement || "") ? script.dataset.placement.toLowerCase() : "responsive-banner";
   const destination = isEzCater
@@ -73,7 +76,7 @@
   const shadow = host.attachShadow({ mode: "open" });
   const stylesheet = document.createElement("link");
   stylesheet.rel = "stylesheet";
-  stylesheet.href = new URL("srivari-catering.css?v=new-year-2027", script.src).href;
+  stylesheet.href = new URL("srivari-catering.css?v=promotions-1", script.src).href;
   shadow.append(stylesheet);
 
   const element = (tag, className, text) => {
@@ -82,7 +85,7 @@
     if (text) node.textContent = text;
     return node;
   };
-  if (campaignName === "new-year") {
+  if (lunch || campaignName === "new-year") {
     const banner = element("section", "year-banner");
     banner.setAttribute("aria-label", "Srivari New Year catering");
     const copy = element("div", "year-copy");
@@ -93,7 +96,53 @@
     action.href = destination.href;
     action.target = "_blank";
     action.rel = "noopener noreferrer";
-    banner.append(element("span", "year-number", "2027"), copy, action);
+    if (lunch) {
+      host.dataset.campaign = "promotions";
+      banner.classList.add("lunch-banner");
+      const artwork = element("div", "lunch-artwork");
+      const carrier = element("img", "lunch-carrier");
+      carrier.src = new URL("/images/lunch-carrier-cutout.webp", script.src).href;
+      carrier.alt = "";
+      banner.setAttribute("aria-label", "Srivari daily vegetarian lunch plans");
+      const meal = element("img", "lunch-photo");
+      meal.src = new URL("/images/lunch-mealbox-wide.webp", script.src).href;
+      meal.alt = "Vegetarian lunch with rice, phulkas, curries and a tiffin carrier";
+      copy.replaceChildren(element("strong", "", "SRIVARI  ·  PLEASANTON  ·  STARTS JAN 4, 2027"),
+        element("h2", "", "Daily Lunch Plans"),
+        element("p", "", "Homestyle vegetarian lunches · Weekday pickup"));
+      const prices = element("div", "lunch-prices");
+      const money = cents => `$${(cents / 100).toFixed(2)}`;
+      for (const [label, meals, cents, schedule] of [
+        ["3-Day", 3, 3499, "Any 3 weekdays"],
+        ["Weekly", 5, 5499, "Monday–Friday"],
+        ["Monthly", 20, 20999, "20 weekdays"],
+      ]) {
+        const option = element("a", "lunch-plan");
+        const link = new URL(destination);
+        link.pathname = "/lunch-subscription";
+        link.searchParams.set("plan", String(meals));
+        option.href = link.href;
+        option.target = "_blank";
+        option.rel = "noopener noreferrer";
+        option.setAttribute("aria-label", `Subscribe to the ${label} plan, ${meals} meals for ${money(cents)}, ${schedule} (opens in a new tab)`);
+        if (meals === 5) {
+          option.classList.add("featured");
+          option.append(element("span", "plan-ribbon", "Recommended"));
+        }
+        option.append(element("strong", "plan-name", label),
+          element("span", "plan-count", `${meals} meals`),
+          element("b", "plan-total", money(cents)),
+          element("span", "plan-unit", `${money(Math.round(cents / meals))} per meal`),
+          element("span", "plan-saving", `Save ${money(1299 * meals - cents)}`));
+        prices.append(option);
+      }
+      const options = element("div", "lunch-options");
+      action.textContent = "View plans & subscribe →";
+      copy.append(action);
+      options.append(prices);
+      artwork.append(carrier, meal);
+      banner.append(artwork, copy, options);
+    } else banner.append(element("span", "year-number", "2027"), copy, action);
     shadow.append(banner);
     if (container === script.parentElement) container.insertBefore(host, script);
     else container.append(host);

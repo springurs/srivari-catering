@@ -9,6 +9,7 @@
   const destination = document.getElementById("destination");
   const width = document.getElementById("width");
   const initial = new URLSearchParams(location.search);
+  if (initial.get("campaign") === "daily-lunch") initial.set("campaign", "promotions");
   for (const control of [campaign, theme, destination]) {
     const value = initial.get(control.id);
     if (Array.from(control.options).some(option => option.value === value)) control.value = value;
@@ -17,7 +18,11 @@
   const initialWidth = Number(initial.get("width"));
   if (initial.has("width") && Number.isFinite(initialWidth)) width.value = String(Math.max(160, Math.min(1440, initialWidth)));
   function render() {
-    const newYear = campaign.value === "new-year";
+    const lunch = campaign.value === "promotions";
+    destination.disabled = lunch;
+    if (lunch) destination.value = "website";
+    destination.options[0].textContent = lunch ? "Daily lunch plans" : "Srivari Catering";
+    const newYear = lunch || campaign.value === "new-year";
     theme.options[0].textContent = newYear ? "Midnight & gold" : "Dark";
     if (newYear) theme.value = "dark";
     const harvestCampaign = ["diwali", "thanksgiving"].includes(campaign.value);
@@ -28,14 +33,14 @@
     preview.replaceChildren();
     const script = document.createElement("script");
     script.async = true;
-    script.src = new URL("srivari-catering.js?v=new-year-2027", location.href).href;
+    script.src = new URL("srivari-catering.js?v=promotions-1", location.href).href;
     script.dataset.campaign = campaign.value;
     script.dataset.theme = theme.value;
     script.dataset.destination = destination.value;
     script.dataset.placement = "homepage-banner";
     script.dataset.source = "placement-preview";
     preview.append(script);
-    code.textContent = `<script async\n  src="https://srivaricatering.com/embeds/srivari-catering.js"\n  data-campaign="${campaign.value}"\n  data-theme="${theme.value}"\n  data-destination="${destination.value}"\n  data-placement="homepage-banner">\n</script>\n<noscript><a href="https://srivaricatering.com/#occasions">Explore Srivari vegetarian catering</a></noscript>`;
+    code.textContent = `<script async\n  src="https://srivaricatering.com/embeds/srivari-catering.js"\n  data-campaign="${campaign.value}"\n  data-theme="${theme.value}"\n  data-destination="${destination.value}"\n  data-placement="homepage-banner">\n</script>\n<noscript><a href="https://srivaricatering.com/${lunch ? "daily-lunch-subscriptions" : "#occasions"}">${lunch ? "View Srivari daily lunch plans" : "Explore Srivari vegetarian catering"}</a></noscript>`;
     status.textContent = "";
     const url = new URL(location.href);
     for (const control of [campaign, theme, destination, width]) url.searchParams.set(control.id, control.value);

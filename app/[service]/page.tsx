@@ -49,7 +49,7 @@ export default async function ServicePage({ params }: Props) {
       <div className="service-details">{item.details.map(([heading, text]) =>
         <section key={heading}><h2>{heading}</h2><p>{text}</p></section>
       )}</div>
-      <address>Srivari · 3180 Santa Rita Rd, Pleasanton, CA 94566 <a href="tel:+14088930438">(408) 893-0438</a></address>
+      {item.slug !== "daily-lunch-subscriptions" && <address>Srivari · 3180 Santa Rita Rd, Pleasanton, CA 94566 <a href="tel:+14088930438">(408) 893-0438</a></address>}
     </article>
     {item.slug === "vegetarian-catering-pleasanton" && <OccasionPackages />}
     {item.slug === "daily-lunch-subscriptions" && <DailyLunchSection />}

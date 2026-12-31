@@ -311,3 +311,58 @@ a:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
   .year-banner { flex-direction:column; gap:14px; background:linear-gradient(#23143a50,#23143aed 52%,#23143abe),url("new-year.svg") center top/400px auto,#211235; }
   .year-action { padding-inline:12px; }
 }
+
+.year-banner.lunch-banner { padding:0 1.5% 0 3%; gap:16px; justify-content:space-between; }
+:host([data-campaign="promotions"]) { padding-top:36px; }
+.lunch-artwork { position:relative; width:min(24cqw,280px); height:137px; }
+.lunch-artwork img { position:absolute; object-fit:contain; filter:drop-shadow(0 6px 5px #10032588); }
+.lunch-carrier { left:-9%; top:-39px; height:182px; width:auto; }
+.lunch-photo { right:0; bottom:0; width:68%; max-height:132px; }
+.lunch-banner .year-copy { text-align:left; flex:1; padding-block:10px; }
+.lunch-options { display:grid; padding-block:7px; align-self:stretch; flex:0 0 44%; }
+.lunch-prices { width:100%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.lunch-plan { display:flex; flex-direction:column; align-items:center; position:relative; isolation:isolate; justify-content:center; padding:17px 4px 5px; background:linear-gradient(135deg,#fffef9,#fff4dd); border:1px solid #edcf97; border-radius:15px; color:#384329; text-decoration:none; font:14px/1.18 Arial,sans-serif; }
+.lunch-plan::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; background:url("../images/lunch-carrier-cutout.webp") right -30px bottom -8px / 100px auto no-repeat; opacity:.11; }
+.lunch-plan.featured { background:linear-gradient(130deg,#160c30e6,#462766dd),url("new-year.svg") center/300px auto,#301848; color:#fff6d5; border-color:#ffce76; }
+.plan-ribbon { position:absolute; top:0; background:#ffdc90; color:#4b2514; font:bold 10px/1.4 Arial,sans-serif; padding:1px 9px; border-radius:0 0 8px 8px; }
+.plan-name { font-size:clamp(20px,1.85cqw,25px); letter-spacing:-.5px; }
+.plan-count { font-weight:600; }
+.plan-total { font-size:clamp(28px,2.8cqw,39px); letter-spacing:-.05em; color:#812918; margin-top:2px; line-height:1.12; }
+.featured .plan-total { color:#fff4c9; }
+.plan-saving { margin-top:5px; border-radius:6px; background:#e8ead6; padding:3px 8px; font-weight:700; color:#3e542c; }
+.featured .plan-saving { background:#ffffff17; color:#ffda8d; }
+.lunch-banner .year-action { display:inline-block; margin-top:10px; padding:11px 21px; line-height:1.4; }
+.lunch-banner .year-action:focus-visible { outline:3px solid white; outline-offset:3px; }
+.lunch-options a:focus-visible,.lunch-plan:hover { outline:3px solid #ffb950; outline-offset:2px; }
+.lunch-artwork { align-self:stretch; height:auto; min-height:137px; width:21%; }
+.lunch-carrier { height:186px; left:-14%; }
+.lunch-photo { width:78%; }
+.lunch-banner h2 { color:#fff0ca; font-size:clamp(30px,3.3cqw,50px); letter-spacing:.025em; }
+@container srivari-placement (max-width:1000px) {
+  .year-banner.lunch-banner { display:grid; grid-template-columns:28% minmax(0,1fr); padding:0 3%; row-gap:4px; }
+  .lunch-artwork { grid-row:span 2; width:100%; }
+  .lunch-carrier { top:-39px; }
+  .lunch-photo { width:100%; }
+  .lunch-photo { bottom:10%; }
+}
+@container srivari-placement (max-width:640px) {
+  .year-banner.lunch-banner { display:flex; padding:16px 10px 0; gap:4px; }
+  .lunch-banner .year-copy { text-align:center; }
+  .lunch-banner h2 { font-size:clamp(20px,8.5cqw,34px); }
+  .lunch-artwork { align-self:flex-start; width:min(285px,100%); min-height:118px; }
+  .lunch-carrier { top:-55px; left:-7%; height:164px; }
+  .lunch-photo { width:67%; max-height:116px; }
+  .lunch-options { flex:auto; }
+  .lunch-prices { gap:6px; }
+  .plan-name { font-size:clamp(17px,5cqw,22px); }
+  .lunch-plan { font-size:clamp(11px,3.25cqw,14px); }
+  .plan-total { font-size:clamp(20px,6.55cqw,30px); }
+  .plan-ribbon { font-size:clamp(9px,2.55cqw,11px); padding-inline:5px; }
+  .plan-saving { padding-inline:4px; }
+}
+@container srivari-placement (max-width:300px) {
+  .lunch-artwork { min-height:90px; }
+  .lunch-carrier { height:130px; left:-12%; }
+  .lunch-prices { grid-template-columns:1fr; row-gap:16px; }
+  .lunch-banner .year-action { padding:8px; width:100%; white-space:normal; }
+}
